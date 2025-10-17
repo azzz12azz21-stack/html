@@ -1,0 +1,3811 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>یادگیری پایتون - اپلیکیشن آموزشی</title>
+    <style>
+        /* style.css - Modern Persian Python Learning App Styles */
+        
+         :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3f37c9;
+            --accent-color: #4cc9f0;
+            --success-color: #4ade80;
+            --warning-color: #fbbf24;
+            --error-color: #f87171;
+            --text-primary: #1f2937;
+            --text-secondary: #6b7280;
+            --bg-primary: #f9fafb;
+            --bg-secondary: #ffffff;
+            --card-bg: #ffffff;
+            --border-color: #e5e7eb;
+            --shadow-color: rgba(0, 0, 0, 0.1);
+            --gradient-start: #4361ee;
+            --gradient-end: #3a0ca3;
+        }
+        /* Dark Mode Variables */
+        
+        [data-theme="dark"] {
+            --primary-color: #4cc9f0;
+            --secondary-color: #4361ee;
+            --accent-color: #7209b7;
+            --success-color: #4ade80;
+            --warning-color: #fbbf24;
+            --error-color: #f87171;
+            --text-primary: #f9fafb;
+            --text-secondary: #d1d5db;
+            --bg-primary: #111827;
+            --bg-secondary: #1f2937;
+            --card-bg: #374151;
+            --border-color: #4b5563;
+            --shadow-color: rgba(0, 0, 0, 0.3);
+            --gradient-start: #7209b7;
+            --gradient-end: #3a0ca3;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Vazirmatn', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            transition: background-color 0.3s ease, color 0.3s ease;
+            direction: rtl;
+            padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        /* Scrollbar styling */
+        
+         ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+         ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+            border-radius: 10px;
+        }
+        
+         ::-webkit-scrollbar-thumb {
+            background: var(--primary-color);
+            border-radius: 10px;
+        }
+        
+         ::-webkit-scrollbar-thumb:hover {
+            background: var(--secondary-color);
+        }
+        /* App Container */
+        
+        #app-container {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+        }
+        /* Loading Screen */
+        
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-primary);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 0.5s ease;
+        }
+        
+        .loading-screen.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+        
+        .loading-screen.inactive {
+            opacity: 0;
+            pointer-events: none;
+        }
+        
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid var(--border-color);
+            border-top: 5px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+        
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+        /* Screen Base Styles */
+        
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            padding: 20px;
+            background-color: var(--bg-primary);
+            overflow-y: auto;
+            transform: translateX(0);
+            transition: transform 0.3s ease, opacity 0.3s ease;
+            opacity: 0;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .screen.active {
+            opacity: 1;
+            pointer-events: all;
+            transform: translateX(0);
+        }
+        
+        .screen.inactive {
+            opacity: 0;
+            pointer-events: none;
+            transform: translateX(100%);
+        }
+        /* Authentication Screen */
+        
+        .auth-screen {
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .auth-container {
+            width: 100%;
+            max-width: 400px;
+            background-color: var(--card-bg);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px var(--shadow-color);
+            animation: fadeInUp 0.5s ease;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .auth-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .auth-header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+        
+        .auth-header p {
+            font-size: 16px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            font-size: 16px;
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+            font-family: 'Vazirmatn', sans-serif;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 14px 20px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 15px;
+            font-family: 'Vazirmatn', sans-serif;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+            color: white;
+            box-shadow: 0 4px 15px rgba(67, 97, 238, 0.3);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(67, 97, 238, 0.4);
+        }
+        
+        .btn-secondary {
+            background-color: var(--bg-secondary);
+            color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+        }
+        
+        .btn-secondary:hover {
+            background-color: rgba(67, 97, 238, 0.1);
+        }
+        
+        .auth-error {
+            padding: 12px;
+            border-radius: 8px;
+            background-color: rgba(248, 113, 113, 0.1);
+            color: var(--error-color);
+            border: 1px solid var(--error-color);
+            margin-top: 15px;
+            text-align: center;
+            font-size: 14px;
+            display: none;
+        }
+        
+        .auth-footer {
+            margin-top: 30px;
+            text-align: center;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+        
+        .auth-footer a {
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+        
+        .auth-footer a:hover {
+            text-decoration: underline;
+        }
+        /* App Header */
+        
+        .app-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 20px;
+        }
+        
+        .app-header h1 {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+        
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .icon-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-primary);
+            transition: background-color 0.3s ease;
+        }
+        
+        .icon-btn:hover {
+            background-color: var(--border-color);
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .user-points {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            background-color: var(--accent-color);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        /* Search Bar */
+        
+        .search-bar {
+            margin-bottom: 25px;
+        }
+        
+        .search-container {
+            display: flex;
+            align-items: center;
+            background-color: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 8px 16px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 2px 10px var(--shadow-color);
+        }
+        
+        .search-container svg {
+            width: 20px;
+            height: 20px;
+            color: var(--text-secondary);
+            margin-left: 10px;
+        }
+        
+        .search-container input {
+            flex: 1;
+            border: none;
+            background: none;
+            font-size: 16px;
+            padding: 8px 0;
+            color: var(--text-primary);
+            font-family: 'Vazirmatn', sans-serif;
+        }
+        
+        .search-container input::placeholder {
+            color: var(--text-secondary);
+        }
+        
+        .search-container input:focus {
+            outline: none;
+        }
+        /* Motivational Banner */
+        
+        .motivational-banner {
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 30px;
+            color: white;
+            box-shadow: 0 5px 20px rgba(67, 97, 238, 0.3);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 5px 20px rgba(67, 97, 238, 0.3);
+            }
+            50% {
+                box-shadow: 0 5px 20px rgba(67, 97, 238, 0.5);
+            }
+            100% {
+                box-shadow: 0 5px 20px rgba(67, 97, 238, 0.3);
+            }
+        }
+        
+        .motivational-content {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .motivational-content svg {
+            width: 24px;
+            height: 24px;
+            fill: none;
+            stroke: white;
+        }
+        
+        .motivational-content p {
+            font-size: 18px;
+            font-weight: 500;
+            line-height: 1.5;
+            margin: 0;
+        }
+        /* Progress Section */
+        
+        .progress-section {
+            margin-bottom: 30px;
+        }
+        
+        .progress-section h2 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--text-primary);
+        }
+        
+        .progress-container {
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 4px 15px var(--shadow-color);
+        }
+        
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+        
+        .progress-info span {
+            font-weight: 500;
+        }
+        
+        .progress-info span span {
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background-color: var(--border-color);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--gradient-start), var(--gradient-end));
+            border-radius: 6px;
+            transition: width 0.5s ease;
+        }
+        /* Badges Section */
+        
+        .badges-section {
+            margin-bottom: 30px;
+        }
+        
+        .badges-section h2 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--text-primary);
+        }
+        
+        .badges-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .badge-card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 15px;
+            width: 80px;
+            height: 80px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px var(--shadow-color);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+        }
+        
+        .badge-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 15px var(--shadow-color);
+        }
+        
+        .badge-card.locked {
+            opacity: 0.5;
+            filter: grayscale(1);
+        }
+        
+        .badge-icon {
+            width: 32px;
+            height: 32px;
+            margin-bottom: 8px;
+        }
+        
+        .badge-name {
+            font-size: 12px;
+            text-align: center;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+        
+        .badge-earned {
+            position: absolute;
+            top: -5px;
+            left: -5px;
+            background-color: var(--success-color);
+            color: white;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        /* Courses Section */
+        
+        .courses-section {
+            margin-bottom: 30px;
+        }
+        
+        .courses-section h2 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--text-primary);
+        }
+        
+        .courses-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .course-card {
+            background: linear-gradient(135deg, var(--card-bg), var(--bg-secondary));
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 5px 20px var(--shadow-color);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+        
+        .course-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px var(--shadow-color);
+        }
+        
+        .course-card.locked::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .course-card.locked::after {
+            content: "🔒";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 40px;
+            color: white;
+            z-index: 3;
+        }
+        
+        .course-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .course-icon {
+            width: 40px;
+            height: 40px;
+            background-color: var(--primary-color);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 15px;
+            color: white;
+        }
+        
+        .course-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+            flex: 1;
+        }
+        
+        .course-level {
+            background-color: var(--accent-color);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .course-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+        
+        .course-progress {
+            width: 100%;
+            height: 6px;
+            background-color: var(--border-color);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+        
+        .course-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--gradient-start), var(--gradient-end));
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+        
+        .course-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .course-btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+            font-family: 'Vazirmatn', sans-serif;
+        }
+        
+        .course-btn-primary {
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+            color: white;
+        }
+        
+        .course-btn-outline {
+            background-color: transparent;
+            color: var(--primary-color);
+            border: 1px solid var(--primary-color);
+        }
+        
+        .course-btn:hover {
+            transform: translateY(-2px);
+        }
+        /* Bottom Navigation */
+        
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: var(--card-bg);
+            display: flex;
+            justify-content: space-around;
+            padding: 15px 10px;
+            border-top: 1px solid var(--border-color);
+            box-shadow: 0 -2px 10px var(--shadow-color);
+            z-index: 100;
+        }
+        
+        .nav-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: none;
+            border: none;
+            padding: 8px 5px;
+            cursor: pointer;
+            color: var(--text-secondary);
+            font-size: 12px;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+        
+        .nav-btn.active {
+            color: var(--primary-color);
+        }
+        
+        .nav-btn svg {
+            margin-bottom: 5px;
+        }
+        /* Screen Headers */
+        
+        .screen-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px 0;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .back-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: none;
+            border: none;
+            color: var(--primary-color);
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            padding: 8px 12px;
+            border-radius: 8px;
+            transition: background-color 0.3s ease;
+        }
+        
+        .back-btn:hover {
+            background-color: var(--border-color);
+        }
+        
+        .level-selector {
+            margin-right: auto;
+            margin-left: 15px;
+        }
+        
+        .level-selector select {
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+            font-family: 'Vazirmatn', sans-serif;
+            cursor: pointer;
+        }
+        /* Lessons Container */
+        
+        .lessons-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .lesson-card {
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 4px 15px var(--shadow-color);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 1px solid var(--border-color);
+            position: relative;
+        }
+        
+        .lesson-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px var(--shadow-color);
+        }
+        
+        .lesson-card.completed::before {
+            content: "✓";
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            width: 24px;
+            height: 24px;
+            background-color: var(--success-color);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .lesson-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .lesson-number {
+            background-color: var(--primary-color);
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            margin-left: 15px;
+        }
+        
+        .lesson-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+            flex: 1;
+        }
+        
+        .lesson-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+        }
+        
+        .lesson-tags {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        
+        .lesson-tag {
+            background-color: var(--accent-color);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        /* Lesson Detail Screen */
+        
+        .lesson-content {
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 4px 20px var(--shadow-color);
+            margin-bottom: 20px;
+            line-height: 1.8;
+            font-size: 16px;
+        }
+        
+        .lesson-content h3 {
+            color: var(--primary-color);
+            margin: 20px 0 15px 0;
+            font-size: 20px;
+            font-weight: 600;
+        }
+        
+        .lesson-content p {
+            margin-bottom: 15px;
+            color: var(--text-primary);
+        }
+        
+        .lesson-content code {
+            background-color: var(--bg-secondary);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            direction: ltr;
+            text-align: left;
+            display: inline-block;
+        }
+        
+        .lesson-content pre {
+            background-color: var(--bg-secondary);
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+            direction: ltr;
+            text-align: left;
+            font-family: 'Courier New', monospace;
+            border: 1px solid var(--border-color);
+        }
+        
+        .lesson-actions-bottom {
+            display: flex;
+            gap: 15px;
+            margin-top: auto;
+            margin-bottom: 80px;
+        }
+        /* Quiz Screen */
+        
+        .quiz-content {
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 4px 20px var(--shadow-color);
+            margin-bottom: 20px;
+        }
+        
+        .quiz-question {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 25px;
+            color: var(--text-primary);
+        }
+        
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .quiz-option {
+            padding: 15px;
+            background-color: var(--bg-secondary);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 16px;
+        }
+        
+        .quiz-option:hover {
+            border-color: var(--primary-color);
+            background-color: rgba(67, 97, 238, 0.05);
+        }
+        
+        .quiz-option.selected {
+            border-color: var(--primary-color);
+            background-color: rgba(67, 97, 238, 0.1);
+        }
+        
+        .quiz-feedback {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 12px;
+            font-weight: 500;
+        }
+        
+        .quiz-feedback.correct {
+            background-color: rgba(74, 222, 128, 0.1);
+            color: var(--success-color);
+            border: 1px solid var(--success-color);
+        }
+        
+        .quiz-feedback.incorrect {
+            background-color: rgba(248, 113, 113, 0.1);
+            color: var(--error-color);
+            border: 1px solid var(--error-color);
+        }
+        /* Code Editor Screen */
+        
+        .code-editor-container {
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 4px 20px var(--shadow-color);
+            margin-bottom: 80px;
+        }
+        
+        .editor-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .editor-header span {
+            font-weight: 600;
+            font-size: 16px;
+            color: var(--text-primary);
+        }
+        
+        .code-editor {
+            width: 100%;
+            height: 250px;
+            padding: 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            font-family: 'Courier New', monospace;
+            font-size: 16px;
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+            resize: none;
+            direction: ltr;
+            text-align: left;
+            line-height: 1.5;
+        }
+        
+        .code-output {
+            width: 100%;
+            min-height: 100px;
+            padding: 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            font-family: 'Courier New', monospace;
+            font-size: 16px;
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+            margin-top: 15px;
+            direction: ltr;
+            text-align: left;
+            white-space: pre-wrap;
+        }
+        /* Profile Screen */
+        
+        .profile-content {
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 4px 20px var(--shadow-color);
+            margin-bottom: 80px;
+        }
+        
+        .profile-header {
+            text-align: center;
+            padding-bottom: 25px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 25px;
+        }
+        
+        .avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background-color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            color: white;
+        }
+        
+        .profile-header h3 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--text-primary);
+        }
+        
+        .profile-header p {
+            font-size: 16px;
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+        }
+        
+        .profile-stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 20px;
+        }
+        
+        .stat {
+            text-align: center;
+        }
+        
+        .stat span:first-child {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary-color);
+            display: block;
+            margin-bottom: 5px;
+        }
+        
+        .stat span:last-child {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+        
+        .profile-section {
+            margin-bottom: 30px;
+        }
+        
+        .profile-section h3 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--text-primary);
+        }
+        
+        .settings-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background-color: var(--bg-secondary);
+            border-radius: 12px;
+            font-size: 16px;
+            color: var(--text-primary);
+        }
+        /* Switch */
+        
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 26px;
+        }
+        
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--border-color);
+            transition: .4s;
+            border-radius: 34px;
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked+.slider {
+            background-color: var(--primary-color);
+        }
+        
+        input:checked+.slider:before {
+            transform: translateX(24px);
+        }
+        /* Notification Toast */
+        
+        .notification-toast {
+            position: fixed;
+            bottom: 100px;
+            right: 20px;
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 12px;
+            padding: 15px 20px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+            z-index: 1000;
+            max-width: 300px;
+        }
+        
+        .notification-toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        
+        .notification-content {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .notification-content svg {
+            width: 24px;
+            height: 24px;
+            fill: none;
+            stroke: white;
+        }
+        /* Responsive Design */
+        
+        @media (max-width: 768px) {
+            .auth-container {
+                padding: 20px;
+                margin: 10px;
+            }
+            .app-header h1 {
+                font-size: 20px;
+            }
+            .motivational-content p {
+                font-size: 16px;
+            }
+            .course-card,
+            .lesson-card {
+                padding: 15px;
+            }
+            .lesson-content,
+            .quiz-content,
+            .code-editor-container {
+                padding: 20px 15px;
+            }
+            .bottom-nav {
+                padding: 12px 5px;
+            }
+            .nav-btn span {
+                font-size: 11px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            body {
+                padding: 0;
+            }
+            .screen {
+                padding: 15px;
+            }
+            .auth-container {
+                margin: 5px;
+                padding: 20px 15px;
+            }
+            .course-actions {
+                flex-direction: column;
+            }
+            .course-btn {
+                flex: none;
+            }
+            .lesson-actions-bottom {
+                flex-direction: column;
+            }
+            .profile-stats {
+                gap: 15px;
+            }
+            .stat span:first-child {
+                font-size: 20px;
+            }
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+    <script>
+        // app.js - Main Application Logic
+        // Global app state
+        let appState = {
+            currentUser: null,
+            currentScreen: 'loading',
+            currentLesson: null, // FIXED: Bug #2 - تعریف اولیه currentLesson
+            darkMode: false,
+            notificationsEnabled: true,
+            dailyReminderEnabled: true,
+            motivationalMessages: [
+                "برنامه‌نویسی هنر تبدیل ایده‌ها به واقعیت است!",
+                "هر خط کد که می‌نویسید، یک قدم به هدف خود نزدیک‌تر می‌شوید.",
+                "حتی برنامه‌نویسان حرفه‌ای هم روزی مبتدی بودند!",
+                "با حل هر چالش، مهارت‌هایتان رشد می‌کند.",
+                "امروز یک مفهوم جدید یاد بگیرید!",
+                "کدنویسی مثل حل پازل است - هر قطعه جای خود را دارد.",
+                "با اشتباهات خود یاد بگیرید - هر باگ فرصتی برای یادگیری است!",
+                "ثبات کلید موفقیت در یادگیری برنامه‌نویسی است.",
+                "هر روز حتی 30 دقیقه کدنویسی کنید!",
+                "شما در مسیر تبدیل شدن به یک برنامه‌نویس حرفه‌ای هستید!"
+            ]
+        };
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+        });
+
+        function initializeApp() {
+            console.log("Initializing app directly to login...");
+
+            // بارگذاری تنظیمات کاربر (تم تاریک و ...)
+            loadUserPreferences();
+
+            // تنظیم تم تاریک اگر فعال باشد
+            if (appState.darkMode) {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            }
+
+            // تنظیم event listeners
+            setupEventListeners();
+
+            // نمایش پیام انگیزشی
+            updateMotivationalMessage();
+
+            // بررسی کاربر ذخیره شده
+            const savedUser = localStorage.getItem('pythonAppUser');
+            if (savedUser) {
+                try {
+                    appState.currentUser = JSON.parse(savedUser);
+                    showScreen('dashboard');
+                    console.log("User logged in automatically");
+                } catch (e) {
+                    console.error("Error parsing saved user:", e);
+                    showScreen('login');
+                }
+            } else {
+                // ← مستقیماً به صفحه ورود می‌ریم — بدون لودینگ، بدون تأخیر
+                showScreen('login');
+                console.log("Showing login screen immediately");
+            }
+
+            console.log("App initialized successfully!");
+        }
+
+        function loadUserPreferences() {
+            const darkMode = localStorage.getItem('darkMode');
+            const notifications = localStorage.getItem('notificationsEnabled');
+            const dailyReminder = localStorage.getItem('dailyReminderEnabled');
+            appState.darkMode = darkMode ? JSON.parse(darkMode) : false;
+            appState.notificationsEnabled = notifications ? JSON.parse(notifications) : true;
+            appState.dailyReminderEnabled = dailyReminder ? JSON.parse(dailyReminder) : true;
+        }
+
+        function setupEventListeners() {
+            // تابع کمکی برای افزودن event listener به المنت‌های اختیاری
+            const addSafeEventListener = (elementId, event, handler) => {
+                const element = document.getElementById(elementId);
+                if (element) {
+                    element.addEventListener(event, handler);
+                }
+            };
+
+            // دکمه‌های ورود و ثبت‌نام
+            addSafeEventListener('login-btn', 'click', handleLogin);
+            addSafeEventListener('signup-btn', 'click', handleSignup);
+
+            // تغییر حالت تاریک
+            addSafeEventListener('dark-mode-toggle', 'click', toggleDarkMode);
+            addSafeEventListener('dark-mode-setting', 'change', toggleDarkMode);
+
+            // دکمه‌های ناوبری پایین صفحه
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const screen = this.getAttribute('data-screen');
+                    showScreen(screen);
+                    // حذف کلاس active از همه دکمه‌ها
+                    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+                    // اضافه کردن کلاس active به دکمه فعلی
+                    this.classList.add('active');
+                });
+            });
+
+            // دکمه‌های بازگشت
+            addSafeEventListener('back-to-dashboard', 'click', () => showScreen('dashboard'));
+            addSafeEventListener('back-to-lessons', 'click', () => showScreen('lessons'));
+            addSafeEventListener('back-to-lesson', 'click', () => showScreen('lesson-detail'));
+            addSafeEventListener('back-to-lesson-editor', 'click', () => showScreen('lesson-detail'));
+            addSafeEventListener('back-to-dashboard-profile', 'click', () => showScreen('dashboard'));
+
+            // دکمه خروج
+            addSafeEventListener('logout-btn', 'click', handleLogout);
+
+            // فیلتر سطوح
+            addSafeEventListener('level-filter', 'change', filterLessons);
+
+            // جستجو و علاقه‌مندی‌ها
+            addSafeEventListener('search-input', 'input', searchLessons);
+            addSafeEventListener('favorites-btn', 'click', showFavoriteLessons);
+
+            // عملیات درس
+            addSafeEventListener('favorite-lesson-btn', 'click', toggleFavoriteLesson);
+            addSafeEventListener('prev-lesson-btn', 'click', loadPreviousLesson);
+            addSafeEventListener('next-lesson-btn', 'click', loadNextLesson);
+
+            // آزمون
+            addSafeEventListener('submit-quiz-btn', 'click', submitQuizAnswer);
+
+            // ویرایشگر کد
+            addSafeEventListener('run-code-btn', 'click', runCode);
+            addSafeEventListener('reset-code-btn', 'click', resetCode);
+        }
+
+        function hideLoadingScreen() {
+            const loadingScreen = document.getElementById('loading-screen');
+            loadingScreen.classList.remove('active');
+            loadingScreen.classList.add('inactive');
+        }
+
+        function showScreen(screenName) {
+            // Hide all screens
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+                screen.classList.add('inactive');
+            });
+            // Show the requested screen
+            let screenId = '';
+            switch (screenName) {
+                case 'login':
+                    screenId = 'login-screen';
+                    break;
+                case 'dashboard':
+                    screenId = 'dashboard-screen';
+                    updateDashboard();
+                    break;
+                case 'lessons':
+                    screenId = 'lessons-screen';
+                    loadLessons();
+                    break;
+                case 'lesson-detail':
+                    screenId = 'lesson-detail-screen';
+                    break;
+                case 'profile':
+                    screenId = 'profile-screen';
+                    updateProfile();
+                    break;
+                case 'quiz':
+                    screenId = 'quiz-screen';
+                    break;
+                case 'code-editor':
+                    screenId = 'code-editor-screen';
+                    break;
+            }
+            if (screenId) {
+                document.getElementById(screenId).classList.add('active');
+                document.getElementById(screenId).classList.remove('inactive');
+                appState.currentScreen = screenName;
+            }
+        }
+
+        // Authentication Functions
+        function handleLogin() {
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            const errorElement = document.getElementById('auth-error');
+            if (!username || !password) {
+                showError('لطفاً نام کاربری و رمز عبور را وارد کنید.');
+                return;
+            }
+            // Check if user exists
+            const users = JSON.parse(localStorage.getItem('pythonAppUsers') || '[]');
+            const user = users.find(u => u.username === username && u.password === password);
+            if (user) {
+                // Login successful
+                appState.currentUser = user;
+                localStorage.setItem('pythonAppUser', JSON.stringify(user));
+                showScreen('dashboard');
+                showNotification('خوش آمدید! آماده یادگیری هستید.');
+            } else {
+                showError('نام کاربری یا رمز عبور اشتباه است.');
+            }
+        }
+
+        function handleSignup() {
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            const errorElement = document.getElementById('auth-error');
+            if (!username || !password) {
+                showError('لطفاً نام کاربری و رمز عبور را وارد کنید.');
+                return;
+            }
+            if (password.length < 6) {
+                showError('رمز عبور باید حداقل 6 کاراکتر باشد.');
+                return;
+            }
+            // Check if username already exists
+            const users = JSON.parse(localStorage.getItem('pythonAppUsers') || '[]');
+            if (users.some(u => u.username === username)) {
+                showError('این نام کاربری قبلاً ثبت شده است.');
+                return;
+            }
+            // Create new user
+            const newUser = {
+                username: username,
+                password: password,
+                points: 0,
+                level: 'beginner',
+                completedLessons: [],
+                completedQuizzes: [],
+                favoriteLessons: [],
+                badges: [],
+                streak: 0,
+                lastLogin: new Date().toISOString().split('T')[0]
+            };
+            users.push(newUser);
+            localStorage.setItem('pythonAppUsers', JSON.stringify(users));
+            // Login the new user
+            appState.currentUser = newUser;
+            localStorage.setItem('pythonAppUser', JSON.stringify(newUser));
+            showScreen('dashboard');
+            showNotification('ثبت نام با موفقیت انجام شد! خوش آمدید.');
+        }
+
+        function handleLogout() {
+            // Update streak if needed
+            if (appState.currentUser) {
+                const today = new Date().toISOString().split('T')[0];
+                const lastLogin = appState.currentUser.lastLogin;
+                const lastLoginDate = new Date(lastLogin);
+                const todayDate = new Date(today);
+                const diffTime = Math.abs(todayDate - lastLoginDate);
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                if (diffDays === 1) {
+                    appState.currentUser.streak += 1;
+                } else if (diffDays > 1) {
+                    appState.currentUser.streak = 1;
+                }
+                appState.currentUser.lastLogin = today;
+                saveUserData(); // FIXED: Bug #3 - ذخیره داده قبل از پاک کردن currentUser
+            }
+            appState.currentUser = null;
+            localStorage.removeItem('pythonAppUser');
+            showScreen('login');
+            showNotification('با موفقیت خارج شدید.');
+        }
+
+        function showError(message) {
+            const errorElement = document.getElementById('auth-error');
+            errorElement.textContent = message;
+            errorElement.style.display = 'block';
+            // Hide error after 5 seconds
+            setTimeout(() => {
+                errorElement.style.display = 'none';
+            }, 5000);
+        }
+
+        // Theme Functions
+        function toggleDarkMode() {
+            appState.darkMode = !appState.darkMode;
+            if (appState.darkMode) {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            } else {
+                document.documentElement.removeAttribute('data-theme');
+            }
+            // Save preference
+            localStorage.setItem('darkMode', JSON.stringify(appState.darkMode));
+            // Update toggle switch
+            const toggleSwitch = document.getElementById('dark-mode-setting');
+            if (toggleSwitch) {
+                toggleSwitch.checked = appState.darkMode;
+            }
+        }
+
+        // Dashboard Functions
+        function updateDashboard() {
+            if (!appState.currentUser) return;
+            // Update user info
+            document.getElementById('user-display-name').textContent = appState.currentUser.username;
+            document.getElementById('user-points').textContent = appState.currentUser.points;
+            // Update level
+            document.getElementById('current-level').textContent = getLevelName(appState.currentUser.level);
+            // Update progress
+            const progressPercent = calculateProgress();
+            document.getElementById('progress-percent').textContent = `${progressPercent}%`;
+            document.getElementById('progress-fill').style.width = `${progressPercent}%`;
+            // Update badges
+            updateBadges();
+            // Update courses
+            updateCourses();
+        }
+
+        function getLevelName(levelKey) {
+            const levels = {
+                'beginner': 'مبتدی',
+                'intermediate': 'متوسط',
+                'advanced': 'پیشرفته',
+                'expert': 'حرفه‌ای'
+            };
+            return levels[levelKey] || levelKey;
+        }
+
+        function calculateProgress() {
+            if (!appState.currentUser) return 0;
+            // Calculate based on completed lessons and points
+            const totalLessons = getAllLessons().length;
+            const completedLessons = appState.currentUser.completedLessons.length;
+            const lessonProgress = totalLessons > 0 ? (completedLessons / totalLessons) * 100 : 0;
+            // Calculate based on points for level progression
+            const points = appState.currentUser.points;
+            const maxPoints = 5000; // Assuming 5000 points for 100% completion
+            const pointsProgress = Math.min((points / maxPoints) * 100, 100);
+            // Return average of both progress metrics
+            return Math.round((lessonProgress + pointsProgress) / 2);
+        }
+
+        function updateBadges() {
+            const badgesContainer = document.getElementById('badges-container');
+            badgesContainer.innerHTML = '';
+            // Define all possible badges
+            const allBadges = [{
+                id: 'starter',
+                name: 'شروع کننده',
+                icon: '⭐',
+                description: 'اولین درس را کامل کنید',
+                points: 50
+            }, {
+                id: 'explorer',
+                name: 'کاشف',
+                icon: '🔍',
+                description: '5 درس را کامل کنید',
+                points: 200
+            }, {
+                id: 'master',
+                name: 'استاد',
+                icon: '🎓',
+                description: '10 درس را کامل کنید',
+                points: 500
+            }, {
+                id: 'coder',
+                name: 'کدنویس',
+                icon: '💻',
+                description: 'اولین چالش کدنویسی را حل کنید',
+                points: 100
+            }, {
+                id: 'quiz-king',
+                name: 'سلطان آزمون',
+                icon: '👑',
+                description: '5 آزمون را با نمره کامل پاس کنید',
+                points: 300
+            }, {
+                id: 'streak-5',
+                name: '5 روز متوالی',
+                icon: '🔥',
+                description: '5 روز متوالی یاد بگیرید',
+                points: 250
+            }, {
+                id: 'streak-10',
+                name: '10 روز متوالی',
+                icon: '🔥🔥',
+                description: '10 روز متوالی یاد بگیرید',
+                points: 500
+            }, {
+                id: 'python-beginner',
+                name: 'مبتدی پایتون',
+                icon: '🐍',
+                description: 'تمام دروس مبتدی را کامل کنید',
+                points: 1000
+            }, {
+                id: 'python-intermediate',
+                name: 'متوسط پایتون',
+                icon: '🐍🐍',
+                description: 'تمام دروس متوسط را کامل کنید',
+                points: 2000
+            }, {
+                id: 'python-advanced',
+                name: 'پیشرفته پایتون',
+                icon: '🐍🐍🐍',
+                description: 'تمام دروس پیشرفته را کامل کنید',
+                points: 3000
+            }];
+            // Add badges to container
+            allBadges.forEach(badge => {
+                const badgeElement = document.createElement('div');
+                badgeElement.className = 'badge-card';
+                if (!appState.currentUser.badges.includes(badge.id)) {
+                    badgeElement.classList.add('locked');
+                }
+                badgeElement.innerHTML = `
+            <div class="badge-icon">${badge.icon}</div>
+            <div class="badge-name">${badge.name}</div>
+            ${appState.currentUser.badges.includes(badge.id) ? '<div class="badge-earned">✓</div>' : ''}
+        `;
+                badgesContainer.appendChild(badgeElement);
+            });
+        }
+
+        function updateCourses() {
+            const coursesContainer = document.getElementById('courses-container');
+            coursesContainer.innerHTML = '';
+            // Define courses by level
+            const courses = [{
+                id: 'beginner',
+                title: 'مبتدی پایتون',
+                level: 'beginner',
+                description: 'شروع با مفاهیم پایه‌ای پایتون',
+                totalLessons: getLessonsByLevel('beginner').length,
+                completedLessons: appState.currentUser.completedLessons.filter(id => {
+                    const lesson = getLessonById(id);
+                    return lesson && lesson.level === 'beginner';
+                }).length,
+                requiredPoints: 0,
+                color: '#4361ee'
+            }, {
+                id: 'intermediate',
+                title: 'متوسط پایتون',
+                level: 'intermediate',
+                description: 'تقویت مهارت‌های برنامه‌نویسی',
+                totalLessons: getLessonsByLevel('intermediate').length,
+                completedLessons: appState.currentUser.completedLessons.filter(id => {
+                    const lesson = getLessonById(id);
+                    return lesson && lesson.level === 'intermediate';
+                }).length,
+                requiredPoints: 500,
+                color: '#f72585'
+            }, {
+                id: 'advanced',
+                title: 'پیشرفته پایتون',
+                level: 'advanced',
+                description: 'یادگیری مفاهیم پیشرفته',
+                totalLessons: getLessonsByLevel('advanced').length,
+                completedLessons: appState.currentUser.completedLessons.filter(id => {
+                    const lesson = getLessonById(id);
+                    return lesson && lesson.level === 'advanced';
+                }).length,
+                requiredPoints: 1500,
+                color: '#7209b7'
+            }, {
+                id: 'expert',
+                title: 'حرفه‌ای پایتون',
+                level: 'expert',
+                description: 'پروژه‌های واقعی و چالش‌های حرفه‌ای',
+                totalLessons: getLessonsByLevel('expert').length,
+                completedLessons: appState.currentUser.completedLessons.filter(id => {
+                    const lesson = getLessonById(id);
+                    return lesson && lesson.level === 'expert';
+                }).length,
+                requiredPoints: 3000,
+                color: '#3a0ca3'
+            }];
+            // Add courses to container
+            courses.forEach(course => {
+                        const isLocked = appState.currentUser.points < course.requiredPoints;
+                        const progressPercent = course.totalLessons > 0 ? (course.completedLessons / course.totalLessons) * 100 : 0;
+                        const courseElement = document.createElement('div');
+                        courseElement.className = 'course-card';
+                        if (isLocked) {
+                            courseElement.classList.add('locked');
+                        }
+                        courseElement.innerHTML = `
+            <div class="course-header">
+                <div class="course-icon" style="background-color: ${course.color}">PY</div>
+                <h3 class="course-title">${course.title}</h3>
+                <span class="course-level">${getLevelName(course.level)}</span>
+            </div>
+            <p>${course.description}</p>
+            <div class="course-info">
+                <span>${course.completedLessons}/${course.totalLessons} درس کامل شده</span>
+                ${isLocked ? `<span>${course.requiredPoints} امتیاز مورد نیاز</span>` : ''}
+            </div>
+            <div class="course-progress">
+                <div class="course-progress-fill" style="width: ${progressPercent}%"></div>
+            </div>
+            <div class="course-actions">
+                <button class="course-btn course-btn-primary" ${isLocked ? 'disabled' : ''} onclick="openCourse('${course.id}')">شروع یادگیری</button>
+                <button class="course-btn course-btn-outline" onclick="showCourseProgress('${course.id}')">پیشرفت</button>
+            </div>
+        `;
+        coursesContainer.appendChild(courseElement);
+    });
+}
+
+function openCourse(courseId) {
+    // Filter lessons by course level
+    appState.currentCourse = courseId;
+    showScreen('lessons');
+    filterLessonsByCourse(courseId);
+}
+
+function showCourseProgress(courseId) {
+    // This would show detailed progress for the course
+    showNotification(`پیشرفت شما در دوره ${courseId}: بررسی جزئیات...`);
+}
+
+// Lessons Functions
+function loadLessons() {
+    const lessonsContainer = document.getElementById('lessons-container');
+    lessonsContainer.innerHTML = '';
+    // Get all lessons
+    const allLessons = getAllLessons();
+    // Sort lessons by level and order
+    const levelOrder = { 'beginner': 1, 'intermediate': 2, 'advanced': 3, 'expert': 4 }; // FIXED: Bug #4 - تعریف levelOrder در محدوده صحیح
+    const sortedLessons = allLessons.sort((a, b) => {
+        if (levelOrder[a.level] !== levelOrder[b.level]) {
+            return levelOrder[a.level] - levelOrder[b.level];
+        }
+        return a.order - b.order;
+    });
+    // Add lessons to container
+    sortedLessons.forEach(lesson => {
+        const isCompleted = appState.currentUser.completedLessons.includes(lesson.id);
+        const isLocked = !isLessonUnlocked(lesson);
+        if (isLocked && !isCompleted) return; // Skip locked lessons
+        const lessonElement = document.createElement('div');
+        lessonElement.className = 'lesson-card';
+        if (isCompleted) {
+            lessonElement.classList.add('completed');
+        }
+        if (isLocked) {
+            lessonElement.style.opacity = '0.6';
+        }
+        // Get lesson tags
+        const tags = lesson.tags?.map(tag => `<span class="lesson-tag">${tag}</span>`).join('') || '';
+        lessonElement.innerHTML = `
+            <div class="lesson-header">
+                <div class="lesson-number">${lesson.order}</div>
+                <h3 class="lesson-title">${lesson.title}</h3>
+            </div>
+            <p>${lesson.description}</p>
+            <div class="lesson-info">
+                <span>${lesson.points} امتیاز</span>
+                <span>${getLevelName(lesson.level)}</span>
+            </div>
+            <div class="lesson-tags">
+                ${tags}
+            </div>
+        `;
+        lessonElement.addEventListener('click', () => openLesson(lesson.id));
+        lessonsContainer.appendChild(lessonElement);
+    });
+}
+
+function filterLessons() {
+    const filterValue = document.getElementById('level-filter').value;
+    const lessonsContainer = document.getElementById('lessons-container');
+    lessonsContainer.innerHTML = '';
+    let filteredLessons = getAllLessons();
+    if (filterValue !== 'all') {
+        filteredLessons = filteredLessons.filter(lesson => lesson.level === filterValue);
+    }
+    // Sort lessons
+    const sortedLessons = filteredLessons.sort((a, b) => a.order - b.order);
+    // Add filtered lessons to container
+    sortedLessons.forEach(lesson => {
+        const isCompleted = appState.currentUser.completedLessons.includes(lesson.id);
+        const isLocked = !isLessonUnlocked(lesson);
+        if (isLocked && !isCompleted) return; // Skip locked lessons
+        const lessonElement = document.createElement('div');
+        lessonElement.className = 'lesson-card';
+        if (isCompleted) {
+            lessonElement.classList.add('completed');
+        }
+        if (isLocked) {
+            lessonElement.style.opacity = '0.6';
+        }
+        // Get lesson tags
+        const tags = lesson.tags?.map(tag => `<span class="lesson-tag">${tag}</span>`).join('') || '';
+        lessonElement.innerHTML = `
+            <div class="lesson-header">
+                <div class="lesson-number">${lesson.order}</div>
+                <h3 class="lesson-title">${lesson.title}</h3>
+            </div>
+            <p>${lesson.description}</p>
+            <div class="lesson-info">
+                <span>${lesson.points} امتیاز</span>
+                <span>${getLevelName(lesson.level)}</span>
+            </div>
+            <div class="lesson-tags">
+                ${tags}
+            </div>
+        `;
+        lessonElement.addEventListener('click', () => openLesson(lesson.id));
+        lessonsContainer.appendChild(lessonElement);
+    });
+}
+
+function filterLessonsByCourse(courseId) {
+    const lessonsContainer = document.getElementById('lessons-container');
+    lessonsContainer.innerHTML = '';
+    // Get lessons for this course (level)
+    const courseLessons = getLessonsByLevel(courseId);
+    // Sort lessons by order
+    const sortedLessons = courseLessons.sort((a, b) => a.order - b.order);
+    // Add lessons to container
+    sortedLessons.forEach(lesson => {
+        const isCompleted = appState.currentUser.completedLessons.includes(lesson.id);
+        const isLocked = !isLessonUnlocked(lesson);
+        const lessonElement = document.createElement('div');
+        lessonElement.className = 'lesson-card';
+        if (isCompleted) {
+            lessonElement.classList.add('completed');
+        }
+        if (isLocked) {
+            lessonElement.classList.add('locked');
+            lessonElement.style.opacity = '0.6';
+        }
+        // Get lesson tags
+        const tags = lesson.tags?.map(tag => `<span class="lesson-tag">${tag}</span>`).join('') || '';
+        lessonElement.innerHTML = `
+            <div class="lesson-header">
+                <div class="lesson-number">${lesson.order}</div>
+                <h3 class="lesson-title">${lesson.title}</h3>
+            </div>
+            <p>${lesson.description}</p>
+            <div class="lesson-info">
+                <span>${lesson.points} امتیاز</span>
+                <span>${getLevelName(lesson.level)}</span>
+            </div>
+            <div class="lesson-tags">
+                ${tags}
+            </div>
+        `;
+        lessonElement.addEventListener('click', () => {
+            if (!isLocked) {
+                openLesson(lesson.id);
+            } else {
+                showNotification(`برای باز کردن این درس، ${lesson.requiredPoints || 0} امتیاز نیاز دارید.`);
+            }
+        });
+        lessonsContainer.appendChild(lessonElement);
+    });
+}
+
+function searchLessons() {
+    const searchTerm = document.getElementById('search-input').value.toLowerCase();
+    const lessonsContainer = document.getElementById('lessons-container');
+    lessonsContainer.innerHTML = '';
+    if (!searchTerm) {
+        loadLessons();
+        return;
+    }
+    const allLessons = getAllLessons();
+    const filteredLessons = allLessons.filter(lesson => 
+        lesson.title.toLowerCase().includes(searchTerm) || 
+        lesson.description.toLowerCase().includes(searchTerm)
+    );
+    // Sort lessons
+    const sortedLessons = filteredLessons.sort((a, b) => a.order - b.order);
+    // Add filtered lessons to container
+    sortedLessons.forEach(lesson => {
+        const isCompleted = appState.currentUser.completedLessons.includes(lesson.id);
+        const isLocked = !isLessonUnlocked(lesson);
+        if (isLocked && !isCompleted) return; // Skip locked lessons
+        const lessonElement = document.createElement('div');
+        lessonElement.className = 'lesson-card';
+        if (isCompleted) {
+            lessonElement.classList.add('completed');
+        }
+        if (isLocked) {
+            lessonElement.style.opacity = '0.6';
+        }
+        // Get lesson tags
+        const tags = lesson.tags?.map(tag => `<span class="lesson-tag">${tag}</span>`).join('') || '';
+        lessonElement.innerHTML = `
+            <div class="lesson-header">
+                <div class="lesson-number">${lesson.order}</div>
+                <h3 class="lesson-title">${lesson.title}</h3>
+            </div>
+            <p>${lesson.description}</p>
+            <div class="lesson-info">
+                <span>${lesson.points} امتیاز</span>
+                <span>${getLevelName(lesson.level)}</span>
+            </div>
+            <div class="lesson-tags">
+                ${tags}
+            </div>
+        `;
+        lessonElement.addEventListener('click', () => openLesson(lesson.id));
+        lessonsContainer.appendChild(lessonElement);
+    });
+}
+
+function showFavoriteLessons() {
+    const lessonsContainer = document.getElementById('lessons-container');
+    lessonsContainer.innerHTML = '';
+    const favoriteLessonIds = appState.currentUser.favoriteLessons || [];
+    const favoriteLessons = favoriteLessonIds.map(id => getLessonById(id)).filter(lesson => lesson);
+    // Sort lessons by order
+    const sortedLessons = favoriteLessons.sort((a, b) => a.order - b.order);
+    if (sortedLessons.length === 0) {
+        lessonsContainer.innerHTML = '<p style="text-align: center; padding: 20px; color: var(--text-secondary);">درس مورد علاقه‌ای وجود ندارد.</p>';
+        return;
+    }
+    // Add favorite lessons to container
+    sortedLessons.forEach(lesson => {
+        const isCompleted = appState.currentUser.completedLessons.includes(lesson.id);
+        const isLocked = !isLessonUnlocked(lesson);
+        const lessonElement = document.createElement('div');
+        lessonElement.className = 'lesson-card';
+        if (isCompleted) {
+            lessonElement.classList.add('completed');
+        }
+        if (isLocked) {
+            lessonElement.style.opacity = '0.6';
+        }
+        // Get lesson tags
+        const tags = lesson.tags?.map(tag => `<span class="lesson-tag">${tag}</span>`).join('') || '';
+        lessonElement.innerHTML = `
+            <div class="lesson-header">
+                <div class="lesson-number">${lesson.order}</div>
+                <h3 class="lesson-title">${lesson.title}</h3>
+            </div>
+            <p>${lesson.description}</p>
+            <div class="lesson-info">
+                <span>${lesson.points} امتیاز</span>
+                <span>${getLevelName(lesson.level)}</span>
+            </div>
+            <div class="lesson-tags">
+                ${tags}
+            </div>
+        `;
+        lessonElement.addEventListener('click', () => openLesson(lesson.id));
+        lessonsContainer.appendChild(lessonElement);
+    });
+}
+
+function openLesson(lessonId) {
+    const lesson = getLessonById(lessonId);
+    if (!lesson) return;
+    // Check if lesson is unlocked
+    if (!isLessonUnlocked(lesson)) {
+        showNotification(`برای باز کردن این درس، ${lesson.requiredPoints || 0} امتیاز نیاز دارید.`);
+        return;
+    }
+    // Update current lesson
+    appState.currentLesson = lessonId; // FIXED: Bug #5 - تنظیم صحیح appState.currentLesson
+    // Update lesson detail screen
+    document.getElementById('lesson-title').textContent = lesson.title;
+    // Generate lesson content
+    let contentHTML = '';
+    // Add introduction
+    if (lesson.introduction) {
+        contentHTML += `<p>${lesson.introduction}</p>`;
+    }
+    // Add concepts
+    if (lesson.concepts && lesson.concepts.length > 0) {
+        contentHTML += `<h3>مفاهیم کلیدی</h3>`;
+        lesson.concepts.forEach(concept => {
+            contentHTML += `<p><strong>${concept.title}:</strong> ${concept.description}</p>`;
+        });
+    }
+    // Add examples
+    if (lesson.examples && lesson.examples.length > 0) {
+        contentHTML += `<h3>مثال‌ها</h3>`;
+        lesson.examples.forEach(example => {
+            contentHTML += `
+                <p><strong>${example.title}</strong></p>
+                <pre><code>${example.code}</code></pre>
+                <p>${example.explanation}</p>
+            `;
+        });
+    }
+    // Add exercises
+    if (lesson.exercises && lesson.exercises.length > 0) {
+        contentHTML += `<h3>تمرین‌ها</h3>`;
+        lesson.exercises.forEach((exercise, index) => {
+            contentHTML += `
+                <p><strong>تمرین ${index + 1}: ${exercise.title}</strong></p>
+                <p>${exercise.description}</p>
+                ${exercise.code ? `<pre><code>${exercise.code}</code></pre>` : ''}
+                <button class="btn btn-primary" onclick="openExercise(${index})">شروع تمرین</button>
+                <hr>
+            `;
+        });
+    }
+    // Add quiz button if quiz exists
+    if (lesson.quiz) {
+        contentHTML += `
+            <div style="margin-top: 30px; text-align: center;">
+                <button class="btn btn-primary" onclick="openQuiz('${lessonId}')">شروع آزمون</button>
+            </div>
+        `;
+    }
+    document.getElementById('lesson-content').innerHTML = contentHTML;
+    // Update favorite button state
+    const favoriteBtn = document.getElementById('favorite-lesson-btn');
+    if (appState.currentUser.favoriteLessons.includes(lessonId)) {
+        favoriteBtn.innerHTML = `
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+            </svg>
+        `;
+    } else {
+        favoriteBtn.innerHTML = `
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+            </svg>
+        `;
+    }
+    // Show lesson detail screen
+    showScreen('lesson-detail');
+}
+
+function openExercise(exerciseIndex) {
+    const lesson = getLessonById(appState.currentLesson);
+    const exercise = lesson.exercises[exerciseIndex];
+    if (exercise.type === 'code') {
+        // Open code editor
+        const codeEditor = document.getElementById('code-editor');
+        codeEditor.value = exercise.starterCode || '';
+        showScreen('code-editor');
+    } else if (exercise.type === 'quiz') {
+        // Open quiz (this would be similar to lesson quiz)
+        openQuiz(appState.currentLesson);
+    }
+}
+
+function toggleFavoriteLesson() {
+    if (!appState.currentUser || !appState.currentLesson) return;
+    const favorites = appState.currentUser.favoriteLessons || [];
+    const index = favorites.indexOf(appState.currentLesson);
+    if (index === -1) {
+        favorites.push(appState.currentLesson);
+        showNotification('درس به علاقه‌مندی‌ها اضافه شد.');
+        document.getElementById('favorite-lesson-btn').innerHTML = `
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+            </svg>
+        `;
+    } else {
+        favorites.splice(index, 1);
+        showNotification('درس از علاقه‌مندی‌ها حذف شد.');
+        document.getElementById('favorite-lesson-btn').innerHTML = `
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+            </svg>
+        `;
+    }
+    appState.currentUser.favoriteLessons = favorites;
+    saveUserData();
+}
+
+function loadPreviousLesson() {
+    if (!appState.currentLesson) return;
+    const allLessons = getAllLessons().sort((a, b) => a.order - b.order);
+    const currentIndex = allLessons.findIndex(lesson => lesson.id === appState.currentLesson);
+    if (currentIndex > 0) {
+        const prevLesson = allLessons[currentIndex - 1];
+        if (isLessonUnlocked(prevLesson) || appState.currentUser.completedLessons.includes(prevLesson.id)) {
+            openLesson(prevLesson.id);
+        } else {
+            showNotification('درس قبلی هنوز باز نشده است.');
+        }
+    } else {
+        showNotification('این اولین درس است.');
+    }
+}
+
+function loadNextLesson() {
+    if (!appState.currentLesson) return;
+    const allLessons = getAllLessons().sort((a, b) => a.order - b.order);
+    const currentIndex = allLessons.findIndex(lesson => lesson.id === appState.currentLesson);
+    if (currentIndex < allLessons.length - 1) {
+        const nextLesson = allLessons[currentIndex + 1];
+        if (isLessonUnlocked(nextLesson)) {
+            openLesson(nextLesson.id);
+        } else {
+            showNotification(`برای باز کردن درس بعدی، ${nextLesson.requiredPoints || 0} امتیاز نیاز دارید.`);
+        }
+    } else {
+        showNotification('تبریک! شما به آخرین درس فعلی رسیده‌اید.');
+    }
+}
+
+// Quiz Functions
+function openQuiz(lessonId) {
+    const lesson = getLessonById(lessonId);
+    if (!lesson || !lesson.quiz) return;
+    appState.currentQuiz = lesson.quiz;
+    appState.currentQuizIndex = 0;
+    appState.quizAnswers = [];
+    // Update quiz UI
+    document.getElementById('quiz-current').textContent = 1;
+    document.getElementById('quiz-total').textContent = lesson.quiz.questions.length;
+    loadQuizQuestion(0);
+    showScreen('quiz');
+}
+
+function loadQuizQuestion(index) {
+    if (!appState.currentQuiz || index >= appState.currentQuiz.questions.length) return;
+    const question = appState.currentQuiz.questions[index];
+    const quizContent = document.getElementById('quiz-content');
+    let contentHTML = `
+        <div class="quiz-question">${question.question}</div>
+        <div class="quiz-options">
+    `;
+    question.options.forEach((option, i) => {
+        contentHTML += `
+            <div class="quiz-option" data-index="${i}">
+                ${option}
+            </div>
+        `;
+    });
+    contentHTML += `</div>`;
+    quizContent.innerHTML = contentHTML;
+    // Add event listeners to options
+    document.querySelectorAll('.quiz-option').forEach(option => {
+        option.addEventListener('click', function() {
+            // Clear previous selections
+            document.querySelectorAll('.quiz-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            // Select this option
+            this.classList.add('selected');
+            appState.currentAnswer = parseInt(this.getAttribute('data-index'));
+        });
+    });
+}
+
+function submitQuizAnswer() {
+    if (appState.currentAnswer === undefined) {
+        showNotification('لطفاً یک گزینه را انتخاب کنید.');
+        return;
+    }
+    const question = appState.currentQuiz.questions[appState.currentQuizIndex];
+    const isCorrect = appState.currentAnswer === question.correctAnswer;
+    // Store answer
+    appState.quizAnswers.push({
+        questionIndex: appState.currentQuizIndex,
+        selectedAnswer: appState.currentAnswer,
+        isCorrect: isCorrect
+    });
+    // Show feedback
+    const quizContent = document.getElementById('quiz-content');
+    let feedbackHTML = quizContent.innerHTML;
+    feedbackHTML += `
+        <div class="quiz-feedback ${isCorrect ? 'correct' : 'incorrect'}">
+            ${isCorrect ? '✅ پاسخ صحیح!' : '❌ پاسخ اشتباه!'}
+            ${!isCorrect ? `<div>پاسخ صحیح: ${question.options[question.correctAnswer]}</div>` : ''}
+        </div>
+    `;
+    quizContent.innerHTML = feedbackHTML;
+    // Disable submit button
+    document.getElementById('submit-quiz-btn').disabled = true;
+    // Award points if correct
+    if (isCorrect) {
+        appState.currentUser.points += 10; // Points per correct answer
+        saveUserData();
+        updateDashboard();
+    }
+    // Move to next question after 2 seconds
+    setTimeout(() => {
+        appState.currentQuizIndex++;
+        if (appState.currentQuizIndex < appState.currentQuiz.questions.length) {
+            document.getElementById('quiz-current').textContent = appState.currentQuizIndex + 1;
+            document.getElementById('submit-quiz-btn').disabled = false;
+            appState.currentAnswer = undefined;
+            loadQuizQuestion(appState.currentQuizIndex);
+        } else {
+            // Quiz completed
+            finishQuiz();
+        }
+    }, 2000);
+}
+
+function finishQuiz() {
+    // Calculate score
+    const correctAnswers = appState.quizAnswers.filter(a => a.isCorrect).length;
+    const totalQuestions = appState.quizAnswers.length;
+    const score = Math.round((correctAnswers / totalQuestions) * 100);
+    // Award bonus for perfect score
+    let bonusPoints = 0;
+    if (score === 100) {
+        bonusPoints = 50;
+        appState.currentUser.points += bonusPoints;
+    }
+    // Update user data
+    const lesson = getLessonById(appState.currentLesson);
+    if (lesson && !appState.currentUser.completedQuizzes.includes(appState.currentLesson)) {
+        appState.currentUser.completedQuizzes.push(appState.currentLesson);
+    }
+    saveUserData();
+    updateDashboard();
+    // Show completion message
+    showNotification(`آزمون به پایان رسید! نمره شما: ${score}%. ${bonusPoints > 0 ? 'امتیاز اضافه برای نمره کامل!' : ''}`);
+    // Return to lesson
+    setTimeout(() => {
+        showScreen('lesson-detail');
+    }, 3000);
+}
+
+// Code Editor Functions
+function runCode() {
+    const code = document.getElementById('code-editor').value;
+    const output = document.getElementById('code-output');
+    if (!code.trim()) {
+        output.textContent = 'لطفاً کدی برای اجرا وارد کنید.';
+        return;
+    }
+    try {
+        // Create a safe environment for code execution
+        // This is a simplified version - in a real app, you'd use a proper Python interpreter
+        output.textContent = 'در حال اجرای کد...\n';
+        // Simulate Python code execution
+        // In a real app, this would connect to a Python backend or WebAssembly interpreter
+        if (code.includes('print(')) {
+            // Extract content inside print statements
+            const printMatches = code.match(/print\(["'](.+?)["']\)/g);
+            if (printMatches) {
+                printMatches.forEach(match => {
+                    const content = match.match(/print\(["'](.+?)["']\)/)[1];
+                    output.textContent += content + '\n';
+                });
+            } else {
+                // Handle print with variables (simplified)
+                output.textContent += 'اجرای کد با موفقیت انجام شد!\n';
+            }
+        } else if (code.includes('def ')) {
+            output.textContent += 'تابع تعریف شد!\n';
+        } else if (code.includes('if ') || code.includes('for ') || code.includes('while ')) {
+            output.textContent += 'دستورات کنترلی اجرا شدند!\n';
+        } else {
+            output.textContent += 'کد اجرا شد!\n';
+        }
+        // Award points for running code
+        appState.currentUser.points += 5;
+        saveUserData();
+        updateDashboard();
+        // Check for code completion badge
+        checkBadgeAchievement('coder');
+    } catch (error) {
+        output.textContent = 'خطا: ' + error.message;
+    }
+}
+
+function resetCode() {
+    document.getElementById('code-editor').value = '';
+    document.getElementById('code-output').textContent = '';
+}
+
+// Profile Functions
+function updateProfile() {
+    if (!appState.currentUser) return;
+    document.getElementById('profile-username').textContent = appState.currentUser.username;
+    document.getElementById('profile-level').textContent = `سطح: ${getLevelName(appState.currentUser.level)}`;
+    document.getElementById('profile-total-points').textContent = appState.currentUser.points;
+    document.getElementById('profile-completed-lessons').textContent = appState.currentUser.completedLessons.length;
+    document.getElementById('profile-streak').textContent = appState.currentUser.streak || 0;
+    // Update badges
+    const profileBadges = document.getElementById('profile-badges');
+    profileBadges.innerHTML = '';
+    // Add earned badges
+    appState.currentUser.badges.forEach(badgeId => {
+        const badge = getBadgeById(badgeId);
+        if (badge) {
+            const badgeElement = document.createElement('div');
+            badgeElement.className = 'badge-card';
+            badgeElement.innerHTML = `
+                <div class="badge-icon">${badge.icon}</div>
+                <div class="badge-name">${badge.name}</div>
+                <div class="badge-earned">✓</div>
+            `;
+            profileBadges.appendChild(badgeElement);
+        }
+    });
+    // Update settings toggles
+    document.getElementById('dark-mode-setting').checked = appState.darkMode;
+    document.getElementById('notifications-setting').checked = appState.notificationsEnabled;
+    document.getElementById('daily-reminder-setting').checked = appState.dailyReminderEnabled;
+}
+
+// Utility Functions
+function showNotification(message) {
+    if (!appState.notificationsEnabled) return;
+    const notification = document.getElementById('notification-toast');
+    document.getElementById('notification-message').textContent = message;
+    notification.classList.add('show');
+    setTimeout(() => {
+        notification.classList.remove('show');
+    }, 3000);
+}
+
+function updateMotivationalMessage() {
+    const randomIndex = Math.floor(Math.random() * appState.motivationalMessages.length);
+    document.getElementById('motivational-message').textContent = appState.motivationalMessages[randomIndex];
+    // Update every 30 seconds
+    setTimeout(updateMotivationalMessage, 30000);
+}
+
+function saveUserData() {
+    if (!appState.currentUser) return;
+    // Update level based on points
+    updateLevel();
+    // Save to localStorage
+    localStorage.setItem('pythonAppUser', JSON.stringify(appState.currentUser));
+    // Update users list
+    const users = JSON.parse(localStorage.getItem('pythonAppUsers') || '[]');
+    const userIndex = users.findIndex(u => u.username === appState.currentUser.username);
+    if (userIndex !== -1) {
+        users[userIndex] = appState.currentUser;
+        localStorage.setItem('pythonAppUsers', JSON.stringify(users));
+    }
+}
+
+function updateLevel() {
+    const points = appState.currentUser.points;
+    if (points >= 3000) {
+        appState.currentUser.level = 'expert';
+    } else if (points >= 1500) {
+        appState.currentUser.level = 'advanced';
+    } else if (points >= 500) {
+        appState.currentUser.level = 'intermediate';
+    } else {
+        appState.currentUser.level = 'beginner';
+    }
+}
+
+function isLessonUnlocked(lesson) {
+    if (!appState.currentUser) return false;
+    // If no required points, lesson is unlocked
+    if (!lesson.requiredPoints) return true;
+    // Check if user has enough points
+    return appState.currentUser.points >= lesson.requiredPoints;
+}
+
+function checkBadgeAchievement(badgeId) {
+    if (!appState.currentUser) return;
+    // Don't award if already earned
+    if (appState.currentUser.badges.includes(badgeId)) return;
+    const badge = getBadgeById(badgeId);
+    if (!badge) return;
+    let earned = false;
+    switch(badgeId) {
+        case 'starter':
+            earned = appState.currentUser.completedLessons.length >= 1;
+            break;
+        case 'explorer':
+            earned = appState.currentUser.completedLessons.length >= 5;
+            break;
+        case 'master':
+            earned = appState.currentUser.completedLessons.length >= 10;
+            break;
+        case 'coder':
+            earned = true; // Awarded when running code for the first time
+            break;
+        case 'quiz-king':
+            earned = appState.currentUser.completedQuizzes.filter(id => {
+                const lesson = getLessonById(id);
+                return lesson && lesson.quiz && 
+                    appState.quizAnswers?.filter(a => a.isCorrect).length === lesson.quiz.questions.length;
+            }).length >= 5;
+            break;
+        case 'streak-5':
+            earned = appState.currentUser.streak >= 5;
+            break;
+        case 'streak-10':
+            earned = appState.currentUser.streak >= 10;
+            break;
+        case 'python-beginner':
+            earned = getLessonsByLevel('beginner').every(lesson => 
+                appState.currentUser.completedLessons.includes(lesson.id));
+            break;
+        case 'python-intermediate':
+            earned = getLessonsByLevel('intermediate').every(lesson => 
+                appState.currentUser.completedLessons.includes(lesson.id));
+            break;
+        case 'python-advanced':
+            earned = getLessonsByLevel('advanced').every(lesson => 
+                appState.currentUser.completedLessons.includes(lesson.id));
+            break;
+    }
+    if (earned) {
+        appState.currentUser.badges.push(badgeId);
+        appState.currentUser.points += badge.points;
+        saveUserData();
+        showNotification(`تبریک! شما نشان "${badge.name}" را کسب کردید و ${badge.points} امتیاز دریافت کردید.`);
+        updateDashboard();
+    }
+}
+
+function setupDailyReminder() {
+    if (!appState.dailyReminderEnabled) return;
+    // Check if we should show a reminder (once per day)
+    const today = new Date().toISOString().split('T')[0];
+    const lastReminder = localStorage.getItem('lastDailyReminder');
+    if (lastReminder !== today) {
+        // Show reminder after 5 seconds of app being open
+        setTimeout(() => {
+            showNotification('💡 یادآوری روزانه: حداقل 30 دقیقه امروز کدنویسی کنید!');
+        }, 5000);
+        localStorage.setItem('lastDailyReminder', today);
+    }
+}
+
+// Placeholder functions that will be implemented in lessons.js
+function getAllLessons() {
+    return window.lessons || [];
+}
+
+function getLessonById(id) {
+    return (window.lessons || []).find(lesson => lesson.id === id);
+}
+
+function getLessonsByLevel(level) {
+    return (window.lessons || []).filter(lesson => lesson.level === level);
+}
+
+function getBadgeById(id) {
+    const badges = [
+        { id: 'starter', name: 'شروع کننده', icon: '⭐', description: 'اولین درس را کامل کنید', points: 50 },
+        { id: 'explorer', name: 'کاشف', icon: '🔍', description: '5 درس را کامل کنید', points: 200 },
+        { id: 'master', name: 'استاد', icon: '🎓', description: '10 درس را کامل کنید', points: 500 },
+        { id: 'coder', name: 'کدنویس', icon: '💻', description: 'اولین چالش کدنویسی را حل کنید', points: 100 },
+        { id: 'quiz-king', name: 'سلطان آزمون', icon: '👑', description: '5 آزمون را با نمره کامل پاس کنید', points: 300 },
+        { id: 'streak-5', name: '5 روز متوالی', icon: '🔥', description: '5 روز متوالی یاد بگیرید', points: 250 },
+        { id: 'streak-10', name: '10 روز متوالی', icon: '🔥🔥', description: '10 روز متوالی یاد بگیرید', points: 500 },
+        { id: 'python-beginner', name: 'مبتدی پایتون', icon: '🐍', description: 'تمام دروس مبتدی را کامل کنید', points: 1000 },
+        { id: 'python-intermediate', name: 'متوسط پایتون', icon: '🐍🐍', description: 'تمام دروس متوسط را کامل کنید', points: 2000 },
+        { id: 'python-advanced', name: 'پیشرفته پایتون', icon: '🐍🐍🐍', description: 'تمام دروس پیشرفته را کامل کنید', points: 3000 }
+    ];
+    return badges.find(badge => badge.id === id);
+}
+
+// Make functions available globally
+window.showScreen = showScreen;
+window.openCourse = openCourse;
+window.openLesson = openLesson;
+window.openQuiz = openQuiz;
+    </script>
+    <script>
+        // lessons.js - All Python Lessons Content
+
+        // Wait for DOM to be loaded before defining lessons
+        document.addEventListener('DOMContentLoaded', function() {
+            // Define all lessons
+            window.lessons = [
+                // Beginner Level Lessons
+                {
+                    id: 'beginner-1',
+                    title: 'مقدمه‌ای بر پایتون',
+                    level: 'beginner',
+                    order: 1,
+                    points: 50,
+                    requiredPoints: 0,
+                    description: 'آشنایی با زبان پایتون و اهمیت آن در دنیای برنامه‌نویسی',
+                    tags: ['مبتدی', 'مقدماتی', 'پایه'],
+                    introduction: 'پایتون یکی از محبوب‌ترین زبان‌های برنامه‌نویسی در جهان است که به دلیل سادگی و خوانایی بالا، برای شروع یادگیری برنامه‌نویسی ایده‌آل می‌باشد.',
+                    concepts: [{
+                        title: 'تاریخچه پایتون',
+                        description: 'پایتون در سال 1991 توسط گیدو فان روسوم ایجاد شد و نام آن از گروه کمدی مونتی پایتون گرفته شده است.'
+                    }, {
+                        title: 'کاربردهای پایتون',
+                        description: 'پایتون در حوزه‌های مختلفی مانند توسعه وب، علم داده، هوش مصنوعی، اتوماسیون و بسیاری موارد دیگر استفاده می‌شود.'
+                    }, {
+                        title: 'مزایای پایتون',
+                        description: 'سینتکس ساده، جامعه بزرگ توسعه‌دهندگان، کتابخانه‌های غنی و قابلیت یادگیری آسان از مزایای اصلی پایتون هستند.'
+                    }],
+                    examples: [{
+                        title: 'اولین برنامه پایتون',
+                        code: 'print("سلام دنیا!")',
+                        explanation: 'این ساده‌ترین برنامه در پایتون است که عبارت "سلام دنیا!" را در خروجی نمایش می‌دهد.'
+                    }],
+                    exercises: [{
+                        title: 'اولین برنامه خود را بنویسید',
+                        type: 'code',
+                        description: 'یک برنامه بنویسید که نام شما را چاپ کند.',
+                        starterCode: '# نام خود را در اینجا چاپ کنید\nprint("اسم شما")'
+                    }]
+                }, {
+                    id: 'beginner-2',
+                    title: 'متغیرها و انواع داده',
+                    level: 'beginner',
+                    order: 2,
+                    points: 60,
+                    requiredPoints: 0,
+                    description: 'یادگیری مفهوم متغیرها و انواع داده در پایتون',
+                    tags: ['مبتدی', 'متغیرها', 'انواع داده'],
+                    introduction: 'متغیرها مانند ظروفی هستند که مقادیر را در خود ذخیره می‌کنند. در پایتون انواع مختلفی از داده‌ها وجود دارد.',
+                    concepts: [{
+                        title: 'تعریف متغیر',
+                        description: 'در پایتون برای تعریف متغیر نیازی به تعیین نوع آن نیست. فقط کافی است نام متغیر را مشخص کرده و مقداری به آن اختصاص دهید.'
+                    }, {
+                        title: 'انواع داده پایه',
+                        description: 'انواع اصلی داده در پایتون شامل: اعداد صحیح (int)، اعداد اعشاری (float)، رشته‌ها (str) و بولین (bool) هستند.'
+                    }, {
+                        title: 'نام‌گذاری متغیرها',
+                        description: 'نام متغیرها می‌توانند ترکیبی از حروف، اعداد و آندرلاین باشند اما نباید با عدد شروع شوند.'
+                    }],
+                    examples: [{
+                        title: 'تعریف متغیرهای مختلف',
+                        code: '# تعریف متغیرهای عددی\nage = 25\nheight = 175.5\n\n# تعریف متغیرهای رشته‌ای\nname = "علی"\ncity = \'تهران\'\n\n# تعریف متغیرهای بولین\nis_student = True\nhas_job = False\n\n# نمایش مقادیر\nprint(f"نام: {name}, سن: {age}, قد: {height}, دانشجو: {is_student}")',
+                        explanation: 'در این مثال چندین متغیر با انواع داده مختلف تعریف شده‌اند و سپس مقادیر آن‌ها چاپ می‌شوند.'
+                    }],
+                    exercises: [{
+                        title: 'اطلاعات شخصی خود را ذخیره کنید',
+                        type: 'code',
+                        description: 'متغیرهایی برای نام، سن، شهر و وضعیت دانشجویی خود ایجاد کنید و آن‌ها را چاپ کنید.',
+                        starterCode: '# اطلاعات شخصی خود را اینجا تعریف کنید\n\n# نمایش اطلاعات'
+                    }],
+                    quiz: {
+                        questions: [{
+                            question: 'کدام یک از موارد زیر یک نام متغیر معتبر در پایتون نیست؟',
+                            options: ['my_name', '2ndPlace', 'total_sum', 'user_age'],
+                            correctAnswer: 1
+                        }, {
+                            question: 'نوع داده متغیر x = "123" چیست؟',
+                            options: ['int', 'float', 'str', 'bool'],
+                            correctAnswer: 2
+                        }, {
+                            question: 'برای چاپ مقدار یک متغیر در پایتون از کدام دستور استفاده می‌کنیم؟',
+                            options: ['console.log()', 'printf()', 'print()', 'echo()'],
+                            correctAnswer: 2
+                        }]
+                    }
+                }, {
+                    id: 'beginner-3',
+                    title: 'عملگرها و عبارات',
+                    level: 'beginner',
+                    order: 3,
+                    points: 70,
+                    requiredPoints: 0,
+                    description: 'یادگیری عملگرهای ریاضی، مقایسه‌ای و منطقی در پایتون',
+                    tags: ['مبتدی', 'عملگرها', 'محاسبات'],
+                    introduction: 'عملگرها نمادهایی هستند که به پایتون می‌گویند چه عملیاتی را روی داده‌ها انجام دهد.',
+                    concepts: [{
+                        title: 'عملگرهای ریاضی',
+                        description: 'پایتون از عملگرهای ریاضی استاندارد مانند جمع (+)، تفریق (-)، ضرب (*)، تقسیم (/) و باقیمانده (%) پشتیبانی می‌کند.'
+                    }, {
+                        title: 'عملگرهای مقایسه‌ای',
+                        description: 'برای مقایسه مقادیر از عملگرهایی مانند == (مساوی)، != (نامساوی)، > (بزرگتر)، < (کوچکتر) استفاده می‌شود.'
+                    }, {
+                        title: 'عملگرهای منطقی',
+                        description: 'عملگرهای and، or و not برای ترکیب یا معکوس کردن عبارات بولین استفاده می‌شوند.'
+                    }],
+                    examples: [{
+                        title: 'مثال‌هایی از عملگرهای مختلف',
+                        code: '# عملگرهای ریاضی\na = 10\nb = 3\nprint(f"جمع: {a + b}")\nprint(f"تفریق: {a - b}")\nprint(f"ضرب: {a * b}")\nprint(f"تقسیم: {a / b}")\nprint(f"باقیمانده: {a % b}")\n\n# عملگرهای مقایسه‌ای\nprint(f"a == b: {a == b}")\nprint(f"a > b: {a > b}")\nprint(f"a < b: {a < b}")\n\n# عملگرهای منطقی\nx = True\ny = False\nprint(f"x and y: {x and y}")\nprint(f"x or y: {x or y}")\nprint(f"not x: {not x}")',
+                        explanation: 'این مثال عملگرهای مختلف را نشان می‌دهد و نتیجه هر عملیات را چاپ می‌کند.'
+                    }],
+                    exercises: [{
+                        title: 'ماشین حساب ساده',
+                        type: 'code',
+                        description: 'برنامه‌ای بنویسید که دو عدد را از کاربر دریافت کند و جمع، تفریق، ضرب و تقسیم آن‌ها را محاسبه و نمایش دهد.',
+                        starterCode: '# دو عدد را تعریف کنید\nnum1 = 15\nnum2 = 4\n\n# عملیات ریاضی را انجام دهید و نتایج را چاپ کنید'
+                    }],
+                    quiz: {
+                        questions: [{
+                            question: 'حاصل عبارت 10 % 3 در پایتون چیست؟',
+                            options: ['1', '3', '0', '10'],
+                            correctAnswer: 0
+                        }, {
+                            question: 'کدام عملگر برای مقایسه مساوی بودن دو مقدار استفاده می‌شود؟',
+                            options: ['=', '==', '===', '!='],
+                            correctAnswer: 1
+                        }, {
+                            question: 'نتیجه عبارت True and False چیست؟',
+                            options: ['True', 'False', 'Error', 'None'],
+                            correctAnswer: 1
+                        }]
+                    }
+                }, {
+                    id: 'beginner-4',
+                    title: 'دستورات شرطی',
+                    level: 'beginner',
+                    order: 4,
+                    points: 80,
+                    requiredPoints: 0,
+                    description: 'یادگیری دستورات if، elif و else برای کنترل جریان برنامه',
+                    tags: ['مبتدی', 'شرطی', 'if', 'elif', 'else'],
+                    introduction: 'دستورات شرطی به برنامه اجازه می‌دهند تا بر اساس شرایط مختلف، کدهای متفاوتی را اجرا کند.',
+                    concepts: [{
+                        title: 'دستور if',
+                        description: 'دستور if یک بلوک کد را فقط زمانی اجرا می‌کند که شرط آن True باشد.'
+                    }, {
+                        title: 'دستور else',
+                        description: 'دستور else بلوک کدی را اجرا می‌کند که زمانی اجرا می‌شود که شرط if برقرار نباشد.'
+                    }, {
+                        title: 'دستور elif',
+                        description: 'دستور elif (مخفف else if) به ما اجازه می‌دهد چندین شرط را بررسی کنیم.'
+                    }],
+                    examples: [{
+                        title: 'مثالی از دستورات شرطی',
+                        code: 'score = 85\n\nif score >= 90:\n    grade = "A"\nelif score >= 80:\n    grade = "B"\nelif score >= 70:\n    grade = "C"\nelif score >= 60:\n    grade = "D"\nelse:\n    grade = "F"\n\nprint(f"نمره: {score}, معدل: {grade}")',
+                        explanation: 'این برنامه بر اساس نمره دانش‌آموز، معدل مربوطه را تعیین می‌کند.'
+                    }],
+                    exercises: [{
+                        title: 'برنامه تشخیص زوج یا فرد',
+                        type: 'code',
+                        description: 'برنامه‌ای بنویسید که یک عدد را دریافت کند و تشخیص دهد زوج است یا فرد.',
+                        starterCode: '# یک عدد تعریف کنید\nnumber = 7\n\n# بررسی زوج یا فرد بودن'
+                    }],
+                    quiz: {
+                        questions: [{
+                            question: 'در پایتون، کدام کلمه کلیدی برای ایجاد یک شرط استفاده می‌شود؟',
+                            options: ['when', 'if', 'condition', 'check'],
+                            correctAnswer: 1
+                        }, {
+                            question: 'چه زمانی دستور else اجرا می‌شود؟',
+                            options: ['همیشه', 'وقتی شرط if برقرار است', 'وقتی شرط if برقرار نیست', 'هرگز'],
+                            correctAnswer: 2
+                        }, {
+                            question: 'کدام گزینه برای بررسی چندین شرط استفاده می‌شود؟',
+                            options: ['else', 'elif', 'elseif', 'otherwise'],
+                            correctAnswer: 1
+                        }]
+                    }
+                }, {
+                    id: 'beginner-5',
+                    title: 'حلقه‌های تکرار',
+                    level: 'beginner',
+                    order: 5,
+                    points: 90,
+                    requiredPoints: 0,
+                    description: 'یادگیری حلقه‌های for و while برای تکرار کدها',
+                    tags: ['مبتدی', 'حلقه', 'for', 'while'],
+                    introduction: 'حلقه‌ها به ما اجازه می‌دهند تا یک بلوک کد را چندین بار اجرا کنیم بدون اینکه نیاز باشد آن را چندین بار بنویسیم.',
+                    concepts: [{
+                        title: 'حلقه for',
+                        description: 'حلقه for برای تکرار روی یک دنباله (مثل لیست، رشته یا range) استفاده می‌شود.'
+                    }, {
+                        title: 'حلقه while',
+                        description: 'حلقه while تا زمانی که یک شرط True باشد، کدها را تکرار می‌کند.'
+                    }, {
+                        title: 'دستورات break و continue',
+                        description: 'break حلقه را کاملاً متوقف می‌کند و continue به تکرار بعدی حلقه می‌رود.'
+                    }],
+                    examples: [{
+                        title: 'مثالی از حلقه for',
+                        code: '# چاپ اعداد 1 تا 5\nfor i in range(1, 6):\n    print(i)\n\n# چاپ حروف یک رشته\nname = "پایتون"\nfor char in name:\n    print(char)',
+                        explanation: 'این مثال نشان می‌دهد که چگونه می‌توان از حلقه for برای تکرار روی اعداد و رشته‌ها استفاده کرد.'
+                    }, {
+                        title: 'مثالی از حلقه while',
+                        code: '# شمارش معکوس\ncount = 5\nwhile count > 0:\n    print(count)\n    count -= 1\nprint("پایان!")',
+                        explanation: 'این مثال یک شمارش معکوس با استفاده از حلقه while نشان می‌دهد.'
+                    }],
+                    exercises: [{
+                        title: 'جدول ضرب',
+                        type: 'code',
+                        description: 'برنامه‌ای بنویسید که جدول ضرب یک عدد را نمایش دهد.',
+                        starterCode: '# عدد مورد نظر را تعریف کنید\nnumber = 5\n\n# جدول ضرب را چاپ کنید'
+                    }],
+                    quiz: {
+                        questions: [{
+                            question: 'کدام حلقه برای تکرار روی یک دنباله استفاده می‌شود؟',
+                            options: ['while', 'for', 'loop', 'repeat'],
+                            correctAnswer: 1
+                        }, {
+                            question: 'کدام دستور حلقه را کاملاً متوقف می‌کند؟',
+                            options: ['stop', 'exit', 'break', 'continue'],
+                            correctAnswer: 2
+                        }, {
+                            question: 'تابع range(5) چه اعدادی تولید می‌کند؟',
+                            options: ['1,2,3,4,5', '0,1,2,3,4', '5', '0,1,2,3,4,5'],
+                            correctAnswer: 1
+                        }]
+                    }
+                },
+
+                // Intermediate Level Lessons
+                {
+                    id: 'intermediate-1',
+                    title: 'لیست‌ها و تاپل‌ها',
+                    level: 'intermediate',
+                    order: 6,
+                    points: 100,
+                    requiredPoints: 500,
+                    description: 'یادگیری ساختارهای داده لیست و تاپل در پایتون',
+                    tags: ['متوسط', 'لیست', 'تاپل', 'ساختار داده'],
+                    introduction: 'لیست‌ها و تاپل‌ها دو ساختار داده مهم در پایتون هستند که به ما اجازه می‌دهند مجموعه‌ای از مقادیر را ذخیره کنیم.',
+                    concepts: [{
+                        title: 'لیست‌ها',
+                        description: 'لیست‌ها مجموعه‌ای قابل تغییر از عناصر هستند که با کروشه [] تعریف می‌شوند.'
+                    }, {
+                        title: 'تاپل‌ها',
+                        description: 'تاپل‌ها مجموعه‌ای غیرقابل تغییر از عناصر هستند که با پرانتز () تعریف می‌شوند.'
+                    }, {
+                        title: 'متدهای لیست',
+                        description: 'لیست‌ها متدهای مفیدی مانند append(), remove(), sort(), reverse() و ... دارند.'
+                    }],
+                    examples: [{
+                        title: 'مثالی از لیست و تاپل',
+                        code: '# تعریف یک لیست\nfruits = ["سیب", "پرتقال", "موز"]\nprint(f"لیست میوه‌ها: {fruits}")\n\n# اضافه کردن به لیست\nfruits.append("انگور")\nprint(f"بعد از اضافه کردن: {fruits}")\n\n# تعریف یک تاپل\ncoordinates = (10, 20)\nprint(f"مختصات: {coordinates}")\n\n# دسترسی به عناصر\nprint(f"اولین میوه: {fruits[0]}")\nprint(f"مختصات X: {coordinates[0]}")',
+                        explanation: 'این مثال نحوه تعریف و کار با لیست‌ها و تاپل‌ها را نشان می‌دهد.'
+                    }],
+                    exercises: [{
+                        title: 'مدیریت فهرست خرید',
+                        type: 'code',
+                        description: 'برنامه‌ای بنویسید که فهرست خرید را مدیریت کند (اضافه کردن، حذف کردن، نمایش).',
+                        starterCode: '# تعریف فهرست خرید اولیه\nshopping_list = ["نان", "شیر", "تخم مرغ"]\n\n# نمایش فهرست\nprint("فهرست خرید فعلی:")\nfor item in shopping_list:\n    print(f"- {item}")\n\n# اضافه کردن یک آیتم جدید\n\n# حذف یک آیتم'
+                    }],
+                    quiz: {
+                        questions: [{
+                            question: 'کدام ساختار داده قابل تغییر است؟',
+                            options: ['تاپل', 'لیست', 'هر دو', 'هیچ کدام'],
+                            correctAnswer: 1
+                        }, {
+                            question: 'برای اضافه کردن یک عنصر به انتهای لیست از کدام متد استفاده می‌شود؟',
+                            options: ['add()', 'insert()', 'append()', 'push()'],
+                            correctAnswer: 2
+                        }, {
+                            question: 'کدام گزینه برای تعریف یک تاپل خالی صحیح است؟',
+                            options: ['()', '[]', '{}', 'None'],
+                            correctAnswer: 0
+                        }]
+                    }
+                }, {
+                    id: 'intermediate-2',
+                    title: 'دیکشنری‌ها و مجموعه‌ها',
+                    level: 'intermediate',
+                    order: 7,
+                    points: 110,
+                    requiredPoints: 500,
+                    description: 'یادگیری ساختارهای داده دیکشنری و مجموعه در پایتون',
+                    tags: ['متوسط', 'دیکشنری', 'مجموعه', 'ساختار داده'],
+                    introduction: 'دیکشنری‌ها و مجموعه‌ها دو ساختار داده دیگر در پایتون هستند که کاربردهای خاص خود را دارند.',
+                    concepts: [{
+                        title: 'دیکشنری‌ها',
+                        description: 'دیکشنری‌ها مجموعه‌ای از جفت‌های کلید-مقدار هستند که با آکولاد {} تعریف می‌شوند.'
+                    }, {
+                        title: 'مجموعه‌ها',
+                        description: 'مجموعه‌ها مجموعه‌ای بدون تکرار از عناصر هستند که با آکولاد {} یا تابع set() تعریف می‌شوند.'
+                    }, {
+                        title: 'کاربردها',
+                        description: 'دیکشنری‌ها برای ذخیره اطلاعات مرتبط و مجموعه‌ها برای حذف تکراری‌ها و عملیات ریاضی مجموعه‌ها استفاده می‌شوند.'
+                    }],
+                    examples: [{
+                        title: 'مثالی از دیکشنری و مجموعه',
+                        code: '# تعریف یک دیکشنری\nstudent = {\n    "name": "علی",\n    "age": 20,\n    "major": "کامپیوتر"\n}\nprint(f"دانشجو: {student}")\n\n# دسترسی به مقادیر\nprint(f"نام: {student[\'name\']}, رشته: {student[\'major\']}")\n\n# تعریف یک مجموعه\nnumbers = {1, 2, 3, 2, 1, 4, 5}\nprint(f"اعداد: {numbers}")  # تکراری‌ها حذف می‌شوند\n\n# عملیات ریاضی روی مجموعه‌ها\nset1 = {1, 2, 3}\nset2 = {3, 4, 5}\nprint(f"اجتماع: {set1 | set2}")\nprint(f"اشتراک: {set1 & set2}")',
+                        explanation: 'این مثال نحوه تعریف و کار با دیکشنری‌ها و مجموعه‌ها را نشان می‌دهد.'
+                    }],
+                    exercises: [{
+                        title: 'دفترچه تلفن',
+                        type: 'code',
+                        description: 'برنامه‌ای بنویسید که یک دفترچه تلفن ساده با استفاده از دیکشنری پیاده‌سازی کند.',
+                        starterCode: '# تعریف دفترچه تلفن اولیه\nphonebook = {\n    "علی": "09123456789",\n    "رضا": "09129876543",\n    "فاطمه": "09121112233"\n}\n\n# نمایش مخاطبین\nprint("مخاطبین:")\nfor name, phone in phonebook.items():\n    print(f"{name}: {phone}")\n\n# اضافه کردن یک مخاطب جدید\n\n# جستجوی یک مخاطب'
+                    }],
+                    quiz: {
+                        questions: [{
+                            question: 'دیکشنری‌ها از چه جفت‌هایی تشکیل شده‌اند؟',
+                            options: ['کلید-مقدار', 'اندیس-مقدار', 'عنصر-عنصر', 'هیچ کدام'],
+                            correctAnswer: 0
+                        }, {
+                            question: 'کدام ویژگی در مورد مجموعه‌ها صحیح است؟',
+                            options: ['عناصر تکراری دارند', 'ترتیب عناصر مهم است', 'عناصر تکراری ندارند', 'قابل تغییر نیستند'],
+                            correctAnswer: 2
+                        }, {
+                            question: 'برای دسترسی به مقدار یک کلید در دیکشنری از چه نمادی استفاده می‌شود؟',
+                            options: ['()', '[]', '{}', '<>'],
+                            correctAnswer: 1
+                        }]
+                    }
+                }, {
+                    id: 'intermediate-3',
+                    title: 'توابع',
+                    level: 'intermediate',
+                    order: 8,
+                    points: 120,
+                    requiredPoints: 500,
+                    description: 'یادگیری تعریف و استفاده از توابع در پایتون',
+                    tags: ['متوسط', 'توابع', 'function'],
+                    introduction: 'توابع بلوک‌های قابل استفاده مجدد از کد هستند که برای انجام یک کار خاص طراحی شده‌اند.',
+                    concepts: [{
+                        title: 'تعریف تابع',
+                        description: 'توابع با کلمه کلیدی def تعریف می‌شوند و می‌توانند پارامترهای ورودی داشته باشند.'
+                    }, {
+                        title: 'مقادیر بازگشتی',
+                        description: 'توابع می‌توانند با استفاده از دستور return مقداری را به جایی که فراخوانی شده‌اند بازگردانند.'
+                    }, {
+                        title: 'پارامترها و آرگومان‌ها',
+                        description: 'پارامترها متغیرهای تعریف شده در تابع هستند و آرگومان‌ها مقادیری هستند که هنگام فراخوانی به تابع ارسال می‌شوند.'
+                    }],
+                    examples: [{
+                        title: 'مثالی از تعریف تابع',
+                        code: '# تعریف یک تابع ساده\ndef greet(name):\n    return f"سلام {name}!"\n\n# تعریف یک تابع با چند پارامتر\ndef add_numbers(a, b):\n    return a + b\n\n# تعریف یک تابع با مقدار پیش‌فرض\ndef power(base, exponent=2):\n    return base ** exponent\n\n# استفاده از توابع\nprint(greet("علی"))\nprint(f"جمع 5 و 3: {add_numbers(5, 3)}")\nprint(f"2 به توان 3: {power(2, 3)}")\nprint(f"4 به توان 2: {power(4)}")  # استفاده از مقدار پیش‌فرض',
+                        explanation: 'این مثال انواع مختلف توابع و نحوه استفاده از آن‌ها را نشان می‌دهد.'
+                    }],
+                    exercises: [{
+                        title: 'ماشین حساب تابعی',
+                        type: 'code',
+                        description: 'چند تابع برای انجام عملیات ریاضی پایه تعریف کنید.',
+                        starterCode: '# تعریف توابع\ndef add(a, b):\n    # جمع دو عدد\n    pass\n\ndef subtract(a, b):\n    # تفریق دو عدد\n    pass\n\ndef multiply(a, b):\n    # ضرب دو عدد\n    pass\n\ndef divide(a, b):\n    # تقسیم دو عدد\n    pass\n\n# تست توابع\nprint(f"جمع: {add(10, 5)}")\nprint(f"تفریق: {subtract(10, 5)}")'
+                    }],
+                    quiz: {
+                        questions: [{
+                            question: 'کدام کلمه کلیدی برای تعریف تابع در پایتون استفاده می‌شود؟',
+                            options: ['function', 'def', 'func', 'define'],
+                            correctAnswer: 1
+                        }, {
+                            question: 'برای بازگرداندن مقدار از یک تابع از کدام دستور استفاده می‌شود؟',
+                            options: ['return', 'output', 'send', 'give'],
+                            correctAnswer: 0
+                        }, {
+                            question: 'اگر تابعی مقداری را باز نگرداند، چه مقداری به صورت پیش‌فرض بازگردانده می‌شود؟',
+                            options: ['0', 'None', 'False', 'Error'],
+                            correctAnswer: 1
+                        }]
+                    }
+                }, {
+                    id: 'intermediate-4',
+                    title: 'مدول‌ها و کتابخانه‌ها',
+                    level: 'intermediate',
+                    order: 9,
+                    points: 130,
+                    requiredPoints: 500,
+                    description: 'یادگیری کار با مدول‌ها و کتابخانه‌های استاندارد پایتون',
+                    tags: ['متوسط', 'مدول', 'کتابخانه', 'import'],
+                    introduction: 'مدول‌ها فایل‌های پایتونی هستند که حاوی توابع، کلاس‌ها و متغیرهای قابل استفاده مجدد هستند.',
+                    concepts: [{
+                        title: 'دستور import',
+                        description: 'برای استفاده از مدول‌ها از دستور import استفاده می‌شود.'
+                    }, {
+                        title: 'کتابخانه‌های استاندارد',
+                        description: 'پایتون کتابخانه‌های استاندارد غنی‌ای دارد مانند math, random, datetime, os و ...'
+                    }, {
+                        title: 'ایجاد مدول شخصی',
+                        description: 'شما می‌توانید مدول‌های خود را ایجاد کنید و در پروژه‌های مختلف از آن‌ها استفاده کنید.'
+                    }],
+                    examples: [{
+                        title: 'مثالی از استفاده از کتابخانه‌های استاندارد',
+                        code: '# استفاده از کتابخانه math\nimport math\n\nprint(f"پی: {math.pi}")\nprint(f"جذر 16: {math.sqrt(16)}")\nprint(f"سینوس 90 درجه: {math.sin(math.radians(90))}")\n\n# استفاده از کتابخانه random\nimport random\n\nprint(f"عدد تصادفی بین 1 تا 10: {random.randint(1, 10)}")\nprint(f"عدد اعشاری تصادفی: {random.random()}")\n\n# استفاده از کتابخانه datetime\nfrom datetime import datetime\n\nnow = datetime.now()\nprint(f"زمان فعلی: {now}")\nprint(f"سال: {now.year}, ماه: {now.month}, روز: {now.day}")',
+                        explanation: 'این مثال نحوه استفاده از برخی کتابخانه‌های استاندارد پایتون را نشان می‌دهد.'
+                    }],
+                    exercises: [{
+                        title: 'برنامه پیش‌بینی آب و هوا',
+                        type: 'code',
+                        description: 'با استفاده از کتابخانه random، یک برنامه ساده برای پیش‌بینی آب و هوا بنویسید.',
+                        starterCode: 'import random\n\n# لیست شرایط آب و هوایی ممکن\nweather_conditions = ["آفتابی", "ابری", "بارانی", "برفی", "مه آلود"]\n\n# انتخاب تصادفی یک شرایط آب و هوایی\n\n# نمایش پیش‌بینی'
+                    }],
+                    quiz: {
+                        questions: [{
+                            question: 'برای استفاده از مدول‌ها از کدام دستور استفاده می‌شود؟',
+                            options: ['include', 'require', 'import', 'use'],
+                            correctAnswer: 2
+                        }, {
+                            question: 'کدام کتابخانه برای کار با اعداد و عملیات ریاضی استفاده می‌شود؟',
+                            options: ['random', 'math', 'datetime', 'os'],
+                            correctAnswer: 1
+                        }, {
+                            question: 'برای استفاده فقط از یک تابع خاص از یک مدول از کدام ساختار استفاده می‌شود؟',
+                            options: ['import module.function', 'from module import function', 'include function from module', 'use module.function'],
+                            correctAnswer: 1
+                        }]
+                    }
+                }, {
+                    id: 'intermediate-5',
+                    title: 'فایل‌ها و ورودی/خروجی',
+                    level: 'intermediate',
+                    order: 10,
+                    points: 140,
+                    requiredPoints: 500,
+                    description: 'یادگیری کار با فایل‌ها و عملیات ورودی/خروجی در پایتون',
+                    tags: ['متوسط', 'فایل', 'ورودی', 'خروجی'],
+                    introduction: 'کار با فایل‌ها یکی از مهارت‌های مهم در برنامه‌نویسی است که به برنامه اجازه می‌دهد داده‌ها را ذخیره و بازیابی کند.',
+                    concepts: [{
+                        title: 'باز کردن فایل',
+                        description: 'برای باز کردن فایل از تابع open() استفاده می‌شود که حالت‌های مختلفی مانند خواندن (r)، نوشتن (w) و افزودن (a) دارد.'
+                    }, {
+                        title: 'خواندن و نوشتن فایل',
+                        description: 'از متدهای read(), readline(), readlines() برای خواندن و write(), writelines() برای نوشتن استفاده می‌شود.'
+                    }, {
+                        title: 'بستن فایل',
+                        description: 'همیشه بعد از کار با فایل باید آن را ببندید یا از دستور with استفاده کنید که به صورت خودکار فایل را می‌بندد.'
+                    }],
+                    examples: [{
+                        title: 'مثالی از کار با فایل‌ها',
+                        code: '# نوشتن در فایل با استفاده از with\nwith open("example.txt", "w", encoding="utf-8") as file:\n    file.write("این یک فایل متنی است.\\n")\n    file.write("خط دوم فایل.\\n")\n\n# خواندن از فایل\nwith open("example.txt", "r", encoding="utf-8") as file:\n    content = file.read()\n    print("محتوای فایل:")\n    print(content)\n\n# خواندن خط به خط\nwith open("example.txt", "r", encoding="utf-8") as file:\n    lines = file.readlines()\n    print("تعداد خطوط:", len(lines))\n    for i, line in enumerate(lines, 1):\n        print(f"خط {i}: {line.strip()}")',
+                        explanation: 'این مثال نحوه نوشتن در فایل، خواندن کل فایل و خواندن خط به خط را نشان می‌دهد.'
+                    }],
+                    exercises: [{
+                        title: 'دفترچه یادداشت',
+                        type: 'code',
+                        description: 'یک برنامه ساده برای مدیریت یادداشت‌ها با استفاده از فایل بنویسید.',
+                        starterCode: '# تابع برای اضافه کردن یادداشت جدید\ndef add_note(note):\n    with open("notes.txt", "a", encoding="utf-8") as file:\n        file.write(note + "\\n")\n\n# تابع برای نمایش همه یادداشت‌ها\ndef show_notes():\n    try:\n        with open("notes.txt", "r", encoding="utf-8") as file:\n            notes = file.readlines()\n            if notes:\n                print("یادداشت‌ها:")\n                for i, note in enumerate(notes, 1):\n                    print(f"{i}. {note.strip()}")\n            else:\n                print("هیچ یادداشتی وجود ندارد.")\n    except FileNotFoundError:\n        print("هیچ یادداشتی وجود ندارد.")\n\n# تست برنامه\nadd_note("یادداشت اول")\nadd_note("یادداشت دوم")\nshow_notes()'
+                    }],
+                    quiz: {
+                        questions: [{
+                            question: 'کدام حالت برای باز کردن فایل فقط جهت خواندن استفاده می‌شود؟',
+                            options: ['w', 'a', 'r', 'x'],
+                            correctAnswer: 2
+                        }, {
+                            question: 'کدام متد برای خواندن کل محتوای فایل استفاده می‌شود؟',
+                            options: ['read()', 'readline()', 'readlines()', 'load()'],
+                            correctAnswer: 0
+                        }, {
+                            question: 'استفاده از دستور with برای کار با فایل‌ها چه مزیتی دارد؟',
+                            options: ['سریع‌تر است', 'فایل را به صورت خودکار می‌بندد', 'حافظه کمتری مصرف می‌کند', 'همه موارد'],
+                            correctAnswer: 1
+                        }]
+                    }
+                },
+
+                // Advanced Level Lessons
+                {
+                    id: 'advanced-1',
+                    title: 'کلاس‌ها و شیءگرایی',
+                    level: 'advanced',
+                    order: 11,
+                    points: 150,
+                    requiredPoints: 1500,
+                    description: 'یادگیری مفاهیم شیءگرایی و تعریف کلاس‌ها در پایتون',
+                    tags: ['پیشرفته', 'شیءگرایی', 'کلاس', 'object-oriented'],
+                    introduction: 'شیءگرایی یکی از مهم‌ترین پارادایم‌های برنامه‌نویسی است که به ما اجازه می‌دهد کد را به صورت مدل‌هایی از دنیای واقعی سازماندهی کنیم.',
+                    concepts: [{
+                        title: 'تعریف کلاس',
+                        description: 'کلاس‌ها با کلمه کلیدی class تعریف می‌شوند و به عنوان الگویی برای ایجاد اشیاء عمل می‌کنند.'
+                    }, {
+                        title: 'متد __init__',
+                        description: 'متد __init__ به عنوان سازنده کلاس عمل می‌کند و هنگام ایجاد شیء فراخوانی می‌شود.'
+                    }, {
+                        title: 'متدها و ویژگی‌ها',
+                        description: 'کلاس‌ها می‌توانند دارای ویژگی‌ها (متغیرها) و متدها (توابع) باشند.'
+                    }],
+                    examples: [{
+                        title: 'مثالی از تعریف کلاس',
+                        code: 'class Person:\n    def __init__(self, name, age):\n        self.name = name\n        self.age = age\n    \n    def introduce(self):\n        return f"سلام، من {self.name} هستم و {self.age} سال دارم."\n    \n    def have_birthday(self):\n        self.age += 1\n        return f"تولدت مبارک! اکنون {self.age} ساله هستی."\n\n# ایجاد اشیاء\nperson1 = Person("علی", 25)\nperson2 = Person("فاطمه", 30)\n\n# استفاده از متدها\nprint(person1.introduce())\nprint(person2.introduce())\nprint(person1.have_birthday())',
+                        explanation: 'این مثال یک کلاس ساده Person را نشان می‌دهد که دارای ویژگی‌های name و age و متدهای introduce و have_birthday است.'
+                    }],
+                    exercises: [{
+                        title: 'کلاس حساب بانکی',
+                        type: 'code',
+                        description: 'یک کلاس برای مدیریت حساب بانکی با قابلیت‌های واریز، برداشت و نمایش موجودی ایجاد کنید.',
+                        starterCode: 'class BankAccount:\n    def __init__(self, account_holder, initial_balance=0):\n        self.account_holder = account_holder\n        self.balance = initial_balance\n    \n    def deposit(self, amount):\n        # واریز وجه\n        pass\n    \n    def withdraw(self, amount):\n        # برداشت وجه\n        pass\n    \n    def get_balance(self):\n        # نمایش موجودی\n        pass\n\n# تست کلاس\naccount = BankAccount("علی", 1000)\nprint(account.get_balance())\naccount.deposit(500)\nprint(account.get_balance())\naccount.withdraw(200)\nprint(account.get_balance())'
+                    }],
+                    quiz: {
+                        questions: [{
+                            question: 'کدام کلمه کلیدی برای تعریف کلاس در پایتون استفاده می‌شود؟',
+                            options: ['object', 'class', 'def', 'struct'],
+                            correctAnswer: 1
+                        }, {
+                            question: 'کدام متد به عنوان سازنده کلاس عمل می‌کند؟',
+                            options: ['__construct__', '__init__', '__create__', '__new__'],
+                            correctAnswer: 1
+                        }, {
+                            question: 'برای دسترسی به ویژگی‌های یک شیء از کدام نماد استفاده می‌شود؟',
+                            options: ['->', '::', '.', ':'],
+                            correctAnswer: 2
+                        }]
+                    }
+                }, {
+                    id: 'advanced-2',
+                    title: 'ارث‌بری و چندریختی',
+                    level: 'advanced',
+                    order: 12,
+                    points: 160,
+                    requiredPoints: 1500,
+                    description: 'یادگیری مفاهیم ارث‌بری و چندریختی در پایتون',
+                    tags: ['پیشرفته', 'ارث‌بری', 'چندریختی', 'inheritance', 'polymorphism'],
+                    introduction: 'ارث‌بری به کلاس‌ها اجازه می‌دهد ویژگی‌ها و متدهای کلاس والد را به ارث ببرند و چندریختی به اشیاء اجازه می‌دهد با یک رابط یکسان رفتارهای مختلفی داشته باشند.',
+                    concepts: [{
+                        title: 'ارث‌بری',
+                        description: 'کلاس فرزند می‌تواند از کلاس والد ارث ببرد و ویژگی‌ها و متدهای آن را به ارث ببرد.'
+                    }, {
+                        title: 'چندریختی',
+                        description: 'اشیاء مختلف می‌توانند متدی با همان نام را پیاده‌سازی کنند اما رفتارهای متفاوتی داشته باشند.'
+                    }, {
+                        title: 'روش‌های super()',
+                        description: 'برای فراخوانی متد والد از تابع super() استفاده می‌شود.'
+                    }],
+                    examples: [{
+                        title: 'مثالی از ارث‌بری و چندریختی',
+                        code: 'class Animal:\n    def __init__(self, name):\n        self.name = name\n    \n    def speak(self):\n        pass\n\nclass Dog(Animal):\n    def speak(self):\n        return f"{self.name} می‌گوید: ووف ووف!"\n\nclass Cat(Animal):\n    def speak(self):\n        return f"{self.name} می‌گوید: میاو میاو!"\n\n# ایجاد اشیاء\ndog = Dog("بوبی")\ncat = Cat("پوپی")\n\n# چندریختی\nanimals = [dog, cat]\nfor animal in animals:\n    print(animal.speak())',
+                        explanation: 'این مثال کلاس Animal را به عنوان کلاس پایه و کلاس‌های Dog و Cat را به عنوان کلاس‌های فرزند نشان می‌دهد که از Animal ارث می‌برند و متد speak را بازنویسی می‌کنند.'
+                    }],
+                    exercises: [{
+                        title: 'سیستم مدیریت کارکنان',
+                        type: 'code',
+                        description: 'کلاس‌های Employee و Manager را با استفاده از ارث‌بری پیاده‌سازی کنید.',
+                        starterCode: 'class Employee:\n    def __init__(self, name, salary):\n        self.name = name\n        self.salary = salary\n    \n    def get_info(self):\n        return f"کارمند: {self.name}, حقوق: {self.salary}"\n\nclass Manager(Employee):\n    def __init__(self, name, salary, department):\n        super().__init__(name, salary)\n        self.department = department\n    \n    def get_info(self):\n        return f"مدیر: {self.name}, حقوق: {self.salary}, بخش: {self.department}"\n\n# تست کلاس‌ها\nemp = Employee("علی", 5000000)\nmgr = Manager("فاطمه", 8000000, "فناوری اطلاعات")\n\nprint(emp.get_info())\nprint(mgr.get_info())'
+                    }],
+                    quiz: {
+                        questions: [{
+                            question: 'برای ارث بردن از یک کلاس والد از کدام ساختار استفاده می‌شود؟',
+                            options: ['class Child extends Parent', 'class Child(Parent)', 'class Child inherits Parent', 'class Child : Parent'],
+                            correctAnswer: 1
+                        }, {
+                            question: 'برای فراخوانی متد کلاس والد از کدام تابع استفاده می‌شود؟',
+                            options: ['parent()', 'super()', 'base()', 'inherit()'],
+                            correctAnswer: 1
+                        }, {
+                            question: 'چندریختی به چه معناست؟',
+                            options: ['اشیاء مختلف می‌توانند با یک رابط یکسان رفتارهای مختلفی داشته باشند', 'یک کلاس می‌تواند از چند کلاس ارث ببرد', 'یک شیء می‌تواند چندین نوع داشته باشد', 'همه موارد'],
+                            correctAnswer: 0
+                        }]
+                    }
+                }, {
+                    id: 'advanced-3',
+                    title: 'استثناها و مدیریت خطا',
+                    level: 'advanced',
+                    order: 13,
+                    points: 170,
+                    requiredPoints: 1500,
+                    description: 'یادگیری مدیریت خطاها و استثناها در پایتون',
+                    tags: ['پیشرفته', 'استثنا', 'خطا', 'exception', 'error'],
+                    introduction: 'مدیریت خطاها به برنامه اجازه می‌دهد تا با شرایط غیرمنتظره به شکلی کنترل شده برخورد کند و از خرابی کامل جلوگیری کند.',
+                    concepts: [{
+                        title: 'دستور try-except',
+                        description: 'برای مدیریت استثناها از بلوک try-except استفاده می‌شود.'
+                    }, {
+                        title: 'انواع استثناها',
+                        description: 'پایتون انواع مختلفی از استثناها دارد مانند ValueError, TypeError, FileNotFoundError, ZeroDivisionError و ...'
+                    }, {
+                        title: 'دستورات else و finally',
+                        description: 'بلوک else وقتی اجرا می‌شود که استثنایی رخ ندهد و بلوک finally همیشه اجرا می‌شود.'
+                    }],
+                    examples: [{
+                        title: 'مثالی از مدیریت استثنا',
+                        code: 'def divide_numbers(a, b):\n    try:\n        result = a / b\n        print(f"نتیجه: {result}")\n    except ZeroDivisionError:\n        print("خطا: تقسیم بر صفر غیر مجاز است!")\n    except TypeError:\n        print("خطا: لطفاً اعداد معتبر وارد کنید!")\n    except Exception as e:\n        print(f"یک خطای ناشناخته رخ داد: {e}")\n    else:\n        print("عملیات با موفقیت انجام شد.")\n    finally:\n        print("پایان عملیات تقسیم.")\n\n# تست تابع\ndivide_numbers(10, 2)\ndivide_numbers(10, 0)\ndivide_numbers(10, "a")',
+                        explanation: 'این مثال نحوه مدیریت انواع مختلف استثناها و استفاده از بلوک‌های else و finally را نشان می‌دهد.'
+                    }],
+                    exercises: [{
+                        title: 'ماشین حساب ایمن',
+                        type: 'code',
+                        description: 'یک ماشین حساب بنویسید که خطاهای رایج را مدیریت کند.',
+                        starterCode: 'def safe_calculator():\n    try:\n        num1 = float(input("عدد اول را وارد کنید: "))\n        num2 = float(input("عدد دوم را وارد کنید: "))\n        operation = input("عملیات (+, -, *, /): ")\n        \n        if operation == "+":\n            result = num1 + num2\n        elif operation == "-":\n            result = num1 - num2\n        elif operation == "*":\n            result = num1 * num2\n        elif operation == "/":\n            result = num1 / num2\n        else:\n            print("عملیات نامعتبر!")\n            return\n        \n        print(f"نتیجه: {result}")\n        \n    except ValueError:\n        print("خطا: لطفاً یک عدد معتبر وارد کنید!")\n    except ZeroDivisionError:\n        print("خطا: تقسیم بر صفر غیر مجاز است!")\n    except Exception as e:\n        print(f"یک خطای ناشناخته رخ داد: {e}")\n\n# تست ماشین حساب\nsafe_calculator()'
+                    }],
+                    quiz: {
+                        questions: [{
+                            question: 'برای مدیریت استثناها از کدام بلوک استفاده می‌شود؟',
+                            options: ['try-catch', 'try-except', 'error-handler', 'catch-exception'],
+                            correctAnswer: 1
+                        }, {
+                            question: 'کدام بلوک همیشه اجرا می‌شود، صرفنظر از اینکه استثنایی رخ دهد یا نه؟',
+                            options: ['else', 'finally', 'always', 'ensure'],
+                            correctAnswer: 1
+                        }, {
+                            question: 'کدام استثنا هنگام تقسیم بر صفر رخ می‌دهد؟',
+                            options: ['DivisionError', 'MathError', 'ZeroDivisionError', 'ValueError'],
+                            correctAnswer: 2
+                        }]
+                    }
+                }, {
+                    id: 'advanced-4',
+                    title: 'ژنراتورها و دکوراتورها',
+                    level: 'advanced',
+                    order: 14,
+                    points: 180,
+                    requiredPoints: 1500,
+                    description: 'یادگیری مفاهیم پیشرفته ژنراتورها و دکوراتورها در پایتون',
+                    tags: ['پیشرفته', 'ژنراتور', 'دکوراتور', 'generator', 'decorator'],
+                    introduction: 'ژنراتورها توابعی هستند که می‌توانند یک دنباله از مقادیر را بازگردانند و دکوراتورها توابعی هستند که رفتار توابع دیگر را تغییر می‌دهند.',
+                    concepts: [{
+                        title: 'ژنراتورها',
+                        description: 'ژنراتورها با کلمه کلیدی yield تعریف می‌شوند و حافظه کمتری مصرف می‌کنند.'
+                    }, {
+                        title: 'دکوراتورها',
+                        description: 'دکوراتورها با نماد @ تعریف می‌شوند و برای افزودن عملکرد به توابع موجود استفاده می‌شوند.'
+                    }, {
+                        title: 'کاربردها',
+                        description: 'ژنراتورها برای دنباله‌های بزرگ و دکوراتورها برای لاگ، کنترل دسترسی، کش و ... استفاده می‌شوند.'
+                    }],
+                    examples: [{
+                        title: 'مثالی از ژنراتور و دکوراتور',
+                        code: '# تعریف یک ژنراتور\ndef fibonacci_generator(n):\n    a, b = 0, 1\n    for _ in range(n):\n        yield a\n        a, b = b, a + b\n\n# استفاده از ژنراتور\nprint("دنباله فیبوناچی:")\nfor num in fibonacci_generator(10):\n    print(num, end=" ")\nprint()\n\n# تعریف یک دکوراتور\ndef log_function_call(func):\n    def wrapper(*args, **kwargs):\n        print(f"فراخوانی تابع {func.__name__} با آرگومان‌ها: {args}, {kwargs}")\n        result = func(*args, **kwargs)\n        print(f"نتیجه تابع {func.__name__}: {result}")\n        return result\n    return wrapper\n\n# استفاده از دکوراتور\n@log_function_call\ndef add_numbers(a, b):\n    return a + b\n\n# تست تابع با دکوراتور\nresult = add_numbers(5, 3)',
+                        explanation: 'این مثال یک ژنراتور برای دنباله فیبوناچی و یک دکوراتور برای لاگ کردن فراخوانی تابع را نشان می‌دهد.'
+                    }],
+                    exercises: [{
+                        title: 'ژنراتور اعداد اول',
+                        type: 'code',
+                        description: 'یک ژنراتور برای تولید اعداد اول تعریف کنید.',
+                        starterCode: 'def prime_generator(limit):\n    # تابع برای بررسی اول بودن عدد\n    def is_prime(n):\n        if n < 2:\n            return False\n        for i in range(2, int(n ** 0.5) + 1):\n            if n % i == 0:\n                return False\n        return True\n    \n    # ژنراتور اعداد اول\n    for num in range(2, limit + 1):\n        if is_prime(num):\n            yield num\n\n# تست ژنراتور\nprint("اعداد اول تا 30:")\nfor prime in prime_generator(30):\n    print(prime, end=" ")\nprint()'
+                    }],
+                    quiz: {
+                        questions: [{
+                            question: 'ژنراتورها با کدام کلمه کلیدی تعریف می‌شوند؟',
+                            options: ['return', 'yield', 'generate', 'produce'],
+                            correctAnswer: 1
+                        }, {
+                            question: 'دکوراتورها با کدام نماد تعریف می‌شوند؟',
+                            options: ['#', '@', '&', '$'],
+                            correctAnswer: 1
+                        }, {
+                            question: 'کدام مزیت در مورد ژنراتورها صحیح است؟',
+                            options: ['حافظه کمتری مصرف می‌کنند', 'سریع‌تر از لیست‌ها هستند', 'قابل تغییر هستند', 'همه موارد'],
+                            correctAnswer: 0
+                        }]
+                    }
+                }, {
+                    id: 'advanced-5',
+                    title: 'پردازش همزمان و چندنخی',
+                    level: 'advanced',
+                    order: 15,
+                    points: 190,
+                    requiredPoints: 1500,
+                    description: 'یادگیری پردازش همزمان و کار با چند نخ در پایتون',
+                    tags: ['پیشرفته', 'چندنخی', 'همزمان', 'threading', 'concurrency'],
+                    introduction: 'پردازش همزمان به برنامه اجازه می‌دهد چندین کار را به صورت همزمان انجام دهد که می‌تواند عملکرد برنامه را بهبود بخشد.',
+                    concepts: [{
+                        title: 'ماژول threading',
+                        description: 'ماژول threading برای ایجاد و مدیریت نخ‌ها در پایتون استفاده می‌شود.'
+                    }, {
+                        title: 'ایجاد نخ',
+                        description: 'نخ‌ها با کلاس Thread ایجاد می‌شوند و با متد start() شروع به کار می‌کنند.'
+                    }, {
+                        title: 'هماهنگی نخ‌ها',
+                        description: 'برای هماهنگی نخ‌ها از ابزارهایی مانند Lock, Semaphore, Event استفاده می‌شود.'
+                    }],
+                    examples: [{
+                        title: 'مثالی از کار با نخ‌ها',
+                        code: 'import threading\nimport time\n\n# تابع برای اجرای در نخ\ndef worker(name, delay):\n    for i in range(5):\n        print(f"نخ {name}: تکرار {i+1}")\n        time.sleep(delay)\n    print(f"نخ {name} به پایان رسید.")\n\n# ایجاد نخ‌ها\nthread1 = threading.Thread(target=worker, args=("اول", 1))\nthread2 = threading.Thread(target=worker, args=("دوم", 1.5))\n\n# شروع نخ‌ها\nthread1.start()\nthread2.start()\n\n# انتظار برای پایان نخ‌ها\nthread1.join()\nthread2.join()\n\nprint("همه نخ‌ها به پایان رسیدند.")',
+                        explanation: 'این مثال نحوه ایجاد و مدیریت دو نخ موازی را نشان می‌دهد که هر کدام کارهای مستقلی را انجام می‌دهند.'
+                    }],
+                    exercises: [{
+                        title: 'دانلود همزمان فایل‌ها',
+                        type: 'code',
+                        description: 'یک برنامه برای شبیه‌سازی دانلود همزمان چند فایل با استفاده از نخ‌ها بنویسید.',
+                        starterCode: 'import threading\nimport time\nimport random\n\ndef download_file(filename, size):\n    downloaded = 0\n    while downloaded < size:\n        # شبیه‌سازی دانلود\n        chunk = random.randint(1, 5)\n        downloaded += chunk\n        if downloaded > size:\n            downloaded = size\n        progress = (downloaded / size) * 100\n        print(f"{filename}: {progress:.1f}% کامل شد")\n        time.sleep(1)\n    print(f"{filename} با موفقیت دانلود شد!")\n\n# ایجاد نخ‌ها برای دانلود فایل‌ها\nfiles = [\n    ("فایل1.zip", 20),\n    ("فایل2.pdf", 15),\n    ("فایل3.mp4", 30)\n]\n\nthreads = []\nfor filename, size in files:\n    thread = threading.Thread(target=download_file, args=(filename, size))\n    threads.append(thread)\n    thread.start()\n\n# انتظار برای پایان همه نخ‌ها\nfor thread in threads:\n    thread.join()\n\nprint("همه فایل‌ها دانلود شدند.")'
+                    }],
+                    quiz: {
+                        questions: [{
+                            question: 'کدام ماژول برای کار با نخ‌ها در پایتون استفاده می‌شود؟',
+                            options: ['multiprocessing', 'threading', 'concurrent', 'asyncio'],
+                            correctAnswer: 1
+                        }, {
+                            question: 'برای شروع یک نخ از کدام متد استفاده می‌شود؟',
+                            options: ['run()', 'start()', 'execute()', 'begin()'],
+                            correctAnswer: 1
+                        }, {
+                            question: 'برای انتظار برای پایان یک نخ از کدام متد استفاده می‌شود؟',
+                            options: ['wait()', 'join()', 'sleep()', 'pause()'],
+                            correctAnswer: 1
+                        }]
+                    }
+                },
+
+                // Expert Level Lessons
+                {
+                    id: 'expert-1',
+                    title: 'توسعه وب با Flask',
+                    level: 'expert',
+                    order: 16,
+                    points: 200,
+                    requiredPoints: 3000,
+                    description: 'یادگیری توسعه وب با استفاده از فریم‌ورک Flask در پایتون',
+                    tags: ['حرفه‌ای', 'وب', 'Flask', 'توسعه وب'],
+                    introduction: 'Flask یک فریم‌ورک سبک و انعطاف‌پذیر برای توسعه وب در پایتون است که یادگیری آن را آسان می‌کند.',
+                    concepts: [{
+                        title: 'نصب و راه‌اندازی Flask',
+                        description: 'نصب Flask با pip و ایجاد یک برنامه ساده.'
+                    }, {
+                        title: 'مسیرها و viewها',
+                        description: 'تعریف مسیرها و توابع view برای پاسخ به درخواست‌های HTTP.'
+                    }, {
+                        title: 'تمپلیت‌ها و استاتیک فایل‌ها',
+                        description: 'استفاده از تمپلیت‌ها برای نمایش صفحات و مدیریت فایل‌های استاتیک.'
+                    }],
+                    examples: [{
+                        title: 'یک برنامه Flask ساده',
+                        code: 'from flask import Flask, render_template\n\napp = Flask(__name__)\n\n@app.route("/")\ndef home():\n    return "<h1>سلام دنیای Flask!</h1>"\n\n@app.route("/about")\ndef about():\n    return "<h2>درباره ما</h2><p>این یک برنامه Flask ساده است.</p>"\n\n@app.route("/user/<name>")\ndef user(name):\n    return f"<h2>سلام {name}!</h2>"\n\nif __name__ == "__main__":\n    app.run(debug=True)',
+                        explanation: 'این مثال یک برنامه Flask ساده با چند مسیر مختلف را نشان می‌دهد.'
+                    }],
+                    exercises: [{
+                        title: 'ساخت یک وبلاگ ساده',
+                        type: 'code',
+                        description: 'یک برنامه وبلاگ ساده با Flask ایجاد کنید که صفحه اصلی، درباره ما و تماس با ما داشته باشد.',
+                        starterCode: 'from flask import Flask\n\napp = Flask(__name__)\n\n@app.route("/")\ndef home():\n    return """\n    <h1>وبلاگ من</h1>\n    <nav>\n        <a href="/">خانه</a> |\n        <a href="/about">درباره من</a> |\n        <a href="/contact">تماس با من</a>\n    </nav>\n    <hr>\n    <h2>آخرین مطالب</h2>\n    <ul>\n        <li><a href="/post/1">مقاله اول</a></li>\n        <li><a href="/post/2">مقاله دوم</a></li>\n    </ul>\n    """\n\n@app.route("/about")\ndef about():\n    return """\n    <h1>درباره من</h1>\n    <nav>\n        <a href="/">خانه</a> |\n        <a href="/about">درباره من</a> |\n        <a href="/contact">تماس با من</a>\n    </nav>\n    <hr>\n    <p>من یک برنامه‌نویس پایتون هستم که علاقه‌مند به توسعه وب و هوش مصنوعی هستم.</p>\n    """\n\n@app.route("/contact")\ndef contact():\n    return """\n    <h1>تماس با من</h1>\n    <nav>\n        <a href="/">خانه</a> |\n        <a href="/about">درباره من</a> |\n        <a href="/contact">تماس با من</a>\n    </nav>\n    <hr>\n    <p>ایمیل: example@email.com</p>\n    <p>تلفن: 09123456789</p>\n    """\n\n@app.route("/post/<int:post_id>")\ndef post(post_id):\n    posts = {\n        1: {"title": "مقاله اول", "content": "محتوای مقاله اول..."},\n        2: {"title": "مقاله دوم", "content": "محتوای مقاله دوم..."}\n    }\n    \n    if post_id in posts:\n        post = posts[post_id]\n        return f"""\n        <h1>{post["title"]}</h1>\n        <nav>\n            <a href="/">خانه</a> |\n            <a href="/about">درباره من</a> |\n            <a href="/contact">تماس با من</a>\n        </nav>\n        <hr>\n        <p>{post["content"]}</p>\n        """\n    else:\n        return "<h1>مقاله پیدا نشد!</h1>"\n\nif __name__ == "__main__":\n    app.run(debug=True)'
+                    }],
+                    quiz: {
+                        questions: [{
+                            question: 'کدام دستور برای نصب Flask استفاده می‌شود؟',
+                            options: ['pip install flask', 'npm install flask', 'conda install flask', 'brew install flask'],
+                            correctAnswer: 0
+                        }, {
+                            question: 'برای تعریف یک مسیر در Flask از کدام دکوراتور استفاده می‌شود؟',
+                            options: ['@app.path', '@app.route', '@app.url', '@app.endpoint'],
+                            correctAnswer: 1
+                        }, {
+                            question: 'برای اجرای برنامه Flask از کدام متد استفاده می‌شود؟',
+                            options: ['app.start()', 'app.run()', 'app.execute()', 'app.launch()'],
+                            correctAnswer: 1
+                        }]
+                    }
+                }, {
+                    id: 'expert-2',
+                    title: 'علم داده با Pandas',
+                    level: 'expert',
+                    order: 17,
+                    points: 210,
+                    requiredPoints: 3000,
+                    description: 'یادگیری کار با کتابخانه Pandas برای تحلیل و پردازش داده‌ها',
+                    tags: ['حرفه‌ای', 'علم داده', 'Pandas', 'تحلیل داده'],
+                    introduction: 'Pandas یک کتابخانه قدرتمند برای تحلیل و پردازش داده‌ها در پایتون است که با ساختارهای داده Series و DataFrame کار می‌کند.',
+                    concepts: [{
+                        title: 'ساختارهای داده Pandas',
+                        description: 'Series برای داده‌های یک بعدی و DataFrame برای داده‌های دو بعدی (جدولی) استفاده می‌شود.'
+                    }, {
+                        title: 'خواندن و نوشتن داده‌ها',
+                        description: 'Pandas امکان خواندن و نوشتن داده‌ها از/به فرمت‌های مختلف مانند CSV, Excel, JSON و ... را فراهم می‌کند.'
+                    }, {
+                        title: 'پردازش و تحلیل داده‌ها',
+                        description: 'Pandas توابع زیادی برای پردازش، فیلتر کردن، گروه‌بندی و تحلیل داده‌ها دارد.'
+                    }],
+                    examples: [{
+                        title: 'مثالی از کار با Pandas',
+                        code: 'import pandas as pd\n\n# ایجاد یک DataFrame\ndata = {\n    "name": ["علی", "فاطمه", "رضا", "سارا"],\n    "age": [25, 30, 35, 28],\n    "city": ["تهران", "اصفهان", "شیراز", "مشهد"],\n    "salary": [5000000, 6000000, 5500000, 5200000]\n}\n\ndf = pd.DataFrame(data)\nprint("DataFrame اصلی:")\nprint(df)\n\n# فیلتر کردن داده‌ها\nprint("\\nافراد بالای 30 سال:")\nprint(df[df["age"] > 30])\n\n# محاسبه آمار\nprint(f"\\nمیانگین حقوق: {df[\'salary\'].mean():,.0f}")\nprint(f"حداکثر سن: {df[\'age\'].max()}")\n\n# گروه‌بندی داده‌ها\nprint("\\nمیانگین حقوق بر اساس شهر:")\nprint(df.groupby("city")["salary"].mean())',
+                        explanation: 'این مثال نحوه ایجاد یک DataFrame، فیلتر کردن داده‌ها، محاسبه آمار و گروه‌بندی داده‌ها را نشان می‌دهد.'
+                    }],
+                    exercises: [{
+                        title: 'تحلیل داده‌های فروش',
+                        type: 'code',
+                        description: 'یک مجموعه داده فروش را تحلیل کنید و گزارش‌های مختلفی از آن ارائه دهید.',
+                        starterCode: 'import pandas as pd\n\n# ایجاد داده‌های فروش\nsales_data = {\n    "product": ["لپ‌تاپ", "موبایل", "تبلت", "لپ‌تاپ", "موبایل", "تبلت", "لپ‌تاپ"],\n    "quantity": [5, 10, 8, 3, 15, 12, 7],\n    "price": [25000000, 15000000, 8000000, 25000000, 15000000, 8000000, 25000000],\n    "month": ["فروردین", "فروردین", "فروردین", "اردیبهشت", "اردیبهشت", "اردیبهشت", "خرداد"]\n}\n\ndf = pd.DataFrame(sales_data)\n\n# محاسبه کل فروش برای هر سطر\ndf["total_sales"] = df["quantity"] * df["price"]\n\nprint("داده‌های فروش:")\nprint(df)\n\n# کل فروش بر اساس محصول\nprint("\\nکل فروش بر اساس محصول:")\nproduct_sales = df.groupby("product")["total_sales"].sum()\nprint(product_sales)\n\n# کل فروش بر اساس ماه\nprint("\\nکل فروش بر اساس ماه:")\nmonthly_sales = df.groupby("month")["total_sales"].sum()\nprint(monthly_sales)\n\n# محصول پرفروش\nbest_product = product_sales.idxmax()\nprint(f"\\nمحصول پرفروش: {best_product} با فروش کل {product_sales.max():,.0f}")'
+                    }],
+                    quiz: {
+                        questions: [{
+                            question: 'کدام ساختار داده Pandas برای داده‌های جدولی استفاده می‌شود؟',
+                            options: ['Series', 'DataFrame', 'Array', 'Table'],
+                            correctAnswer: 1
+                        }, {
+                            question: 'برای خواندن یک فایل CSV از کدام تابع استفاده می‌شود؟',
+                            options: ['pd.read_csv()', 'pd.load_csv()', 'pd.import_csv()', 'pd.open_csv()'],
+                            correctAnswer: 0
+                        }, {
+                            question: 'برای گروه‌بندی داده‌ها از کدام متد استفاده می‌شود؟',
+                            options: ['group()', 'groupby()', 'aggregate()', 'partition()'],
+                            correctAnswer: 1
+                        }]
+                    }
+                }, {
+                    id: 'expert-3',
+                    title: 'یادگیری ماشین با Scikit-learn',
+                    level: 'expert',
+                    order: 18,
+                    points: 220,
+                    requiredPoints: 3000,
+                    description: 'یادگیری مفاهیم پایه یادگیری ماشین و کار با کتابخانه Scikit-learn',
+                    tags: ['حرفه‌ای', 'یادگیری ماشین', 'Scikit-learn', 'ML'],
+                    introduction: 'Scikit-learn یک کتابخانه محبوب برای یادگیری ماشین در پایتون است که ابزارهای جامعی برای مدل‌سازی و ارزیابی ارائه می‌دهد.',
+                    concepts: [{
+                        title: 'انواع یادگیری ماشین',
+                        description: 'یادگیری نظارت شده، یادگیری بدون نظارت و یادگیری تقویتی.'
+                    }, {
+                        title: 'پیش‌پردازش داده‌ها',
+                        description: 'نرمال‌سازی، استانداردسازی، تقسیم داده‌ها به مجموعه‌های آموزش و تست.'
+                    }, {
+                        title: 'مدل‌سازی و ارزیابی',
+                        description: 'آموزش مدل‌ها و ارزیابی عملکرد آن‌ها با معیارهای مختلف.'
+                    }],
+                    examples: [{
+                        title: 'مثالی از طبقه‌بندی با Scikit-learn',
+                        code: 'from sklearn.datasets import load_iris\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.neighbors import KNeighborsClassifier\nfrom sklearn.metrics import accuracy_score\n\n# بارگذاری مجموعه داده Iris\niris = load_iris()\nX = iris.data  # ویژگی‌ها\ny = iris.target  # برچسب‌ها\n\n# تقسیم داده‌ها به مجموعه‌های آموزش و تست\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42)\n\n# ایجاد و آموزش مدل\nknn = KNeighborsClassifier(n_neighbors=3)\nknn.fit(X_train, y_train)\n\n# پیش‌بینی بر روی داده‌های تست\ny_pred = knn.predict(X_test)\n\n# ارزیابی مدل\naccuracy = accuracy_score(y_test, y_pred)\nprint(f"دقت مدل: {accuracy:.2f}")\n\n# پیش‌بینی برای یک نمونه جدید\nnew_sample = [[5.1, 3.5, 1.4, 0.2]]\nprediction = knn.predict(new_sample)\ntarget_names = iris.target_names\nprint(f"پیش‌بینی برای نمونه جدید: {target_names[prediction[0]]}")',
+                        explanation: 'این مثال نحوه بارگذاری مجموعه داده Iris، تقسیم داده‌ها، آموزش یک مدل KNN و ارزیابی آن را نشان می‌دهد.'
+                    }],
+                    exercises: [{
+                        title: 'پیش‌بینی قیمت خانه',
+                        type: 'code',
+                        description: 'یک مدل رگرسیون خطی برای پیش‌بینی قیمت خانه بر اساس ویژگی‌های مختلف ایجاد کنید.',
+                        starterCode: 'from sklearn.datasets import load_boston\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.metrics import mean_squared_error, r2_score\nimport numpy as np\n\n# بارگذاری مجموعه داده Boston Housing\n# Note: در نسخه‌های جدید scikit-learn، load_boston deprecated است\n# به جای آن از یک مجموعه داده جایگزین استفاده می‌کنیم\n\n# ایجاد داده‌های مصنوعی برای مثال\nnp.random.seed(42)\nn_samples = 100\nX = np.random.rand(n_samples, 3)  # 3 ویژگی: مساحت، تعداد اتاق، فاصله از مرکز شهر\ny = 100 * X[:, 0] + 50 * X[:, 1] - 20 * X[:, 2] + np.random.randn(n_samples) * 10  # قیمت\n\n# تقسیم داده‌ها\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42)\n\n# ایجاد و آموزش مدل\nmodel = LinearRegression()\nmodel.fit(X_train, y_train)\n\n# پیش‌بینی\ny_pred = model.predict(X_test)\n\n# ارزیابی مدل\nmse = mean_squared_error(y_test, y_pred)\nr2 = r2_score(y_test, y_pred)\n\nprint(f"خطای میانگین مربعات: {mse:.2f}")\nprint(f"ضریب تعیین (R²): {r2:.2f}")\n\n# پیش‌بینی برای یک خانه جدید\nnew_house = [[0.8, 3, 0.2]]  # مساحت: 0.8, تعداد اتاق: 3, فاصله از مرکز: 0.2\npredicted_price = model.predict(new_house)\nprint(f"قیمت پیش‌بینی شده برای خانه جدید: {predicted_price[0]:.2f}")'
+                    }],
+                    quiz: {
+                        questions: [{
+                            question: 'کدام کتابخانه برای یادگیری ماشین در پایتون استفاده می‌شود؟',
+                            options: ['TensorFlow', 'PyTorch', 'Scikit-learn', 'همه موارد'],
+                            correctAnswer: 3
+                        }, {
+                            question: 'برای تقسیم داده‌ها به مجموعه‌های آموزش و تست از کدام تابع استفاده می‌شود؟',
+                            options: ['train_test_split()', 'split_data()', 'divide_dataset()', 'partition_data()'],
+                            correctAnswer: 0
+                        }, {
+                            question: 'کدام معیار برای ارزیابی مدل‌های رگرسیون استفاده می‌شود؟',
+                            options: ['accuracy_score', 'mean_squared_error', 'precision_score', 'recall_score'],
+                            correctAnswer: 1
+                        }]
+                    }
+                }, {
+                    id: 'expert-4',
+                    title: 'پردازش متن و NLP',
+                    level: 'expert',
+                    order: 19,
+                    points: 230,
+                    requiredPoints: 3000,
+                    description: 'یادگیری پردازش زبان طبیعی و کار با کتابخانه NLTK',
+                    tags: ['حرفه‌ای', 'پردازش متن', 'NLP', 'NLTK'],
+                    introduction: 'پردازش زبان طبیعی (NLP) به کامپیوتر اجازه می‌دهد تا با متون انسانی کار کند و آن‌ها را درک کند.',
+                    concepts: [{
+                        title: 'پیش‌پردازش متن',
+                        description: 'توکن‌سازی، حذف کلمات توقف، ساختن ریشه کلمات.'
+                    }, {
+                        title: 'تجزیه و تحلیل متن',
+                        description: 'برچسب‌گذاری قطعات سخن، تجزیه و تحلیل احساسات، تشخیص موجودیت‌های نام‌گذاری شده.'
+                    }, {
+                        title: 'کاربردها',
+                        description: 'چت‌بات‌ها، ترجمه ماشینی، خلاصه‌سازی متن، تحلیل احساسات و ...'
+                    }],
+                    examples: [{
+                        title: 'مثالی از پردازش متن با NLTK',
+                        code: 'import nltk\nfrom nltk.tokenize import word_tokenize\nfrom nltk.corpus import stopwords\nfrom nltk.stem import PorterStemmer\n\n# دانلود منابع مورد نیاز (فقط یک بار نیاز است)\n# nltk.download(\'punkt\')\n# nltk.download(\'stopwords\')\n\n# متن نمونه\ntext = "پایتون یک زبان برنامه‌نویسی فوق‌العاده است که برای تحلیل داده‌ها، توسعه وب و هوش مصنوعی استفاده می‌شود."\n\n# توکن‌سازی\ntokens = word_tokenize(text)\nprint(f"توکن‌ها: {tokens}")\n\n# حذف کلمات توقف\nstop_words = set(stopwords.words(\'english\'))  # برای فارسی نیاز به منابع خاص دارد\n# فارسی: می‌توان از hazm یا پیاده‌سازی سفارشی استفاده کرد\n\n# برای مثال با انگلیسی\nenglish_text = "Python is an amazing programming language used for data analysis, web development and artificial intelligence."\ntokens_en = word_tokenize(english_text.lower())\nfiltered_tokens = [token for token in tokens_en if token.isalnum() and token not in stop_words]\nprint(f"توکن‌های فیلتر شده: {filtered_tokens}")\n\n# ساختن ریشه کلمات\nstemmer = PorterStemmer()\nstemmed_tokens = [stemmer.stem(token) for token in filtered_tokens]\nprint(f"توکن‌های ریشه‌سازی شده: {stemmed_tokens}")',
+                        explanation: 'این مثال مراحل پایه پردازش متن شامل توکن‌سازی، حذف کلمات توقف و ریشه‌سازی را نشان می‌دهد.'
+                    }],
+                    exercises: [{
+                        title: 'تحلیل احساسات متن',
+                        type: 'code',
+                        description: 'یک تابع ساده برای تحلیل احساسات متن بر اساس کلمات مثبت و منفی ایجاد کنید.',
+                        starterCode: 'def simple_sentiment_analysis(text):\n    # لیست کلمات مثبت و منفی (ساده شده)\n    positive_words = ["عالی", "خوب", "عالیه", "خوبه", "عالی‌ست", "خوبست", "عالی است", "خوب است", "ممتاز", "عالی‌ترین", "بهترین"]\n    negative_words = ["بد", "ضعیف", "بده", "ضعیفه", "بد است", "ضعیف است", "بدترین", "ضعیف‌ترین", "ناامیدکننده", "احساس ناامیدی"]\n    \n    # تبدیل متن به حروف کوچک برای مقایسه بهتر\n    text_lower = text.lower()\n    \n    # شمارش کلمات مثبت و منفی\n    positive_count = sum(1 for word in positive_words if word in text_lower)\n    negative_count = sum(1 for word in negative_words if word in text_lower)\n    \n    # تعیین احساس کلی\n    if positive_count > negative_count:\n        sentiment = "مثبت"\n        score = positive_count - negative_count\n    elif negative_count > positive_count:\n        sentiment = "منفی"\n        score = negative_count - positive_count\n    else:\n        sentiment = "خنثی"\n        score = 0\n    \n    return {\n        "sentiment": sentiment,\n        "score": score,\n        "positive_count": positive_count,\n        "negative_count": negative_count\n    }\n\n# تست تابع\ntext1 = "این محصول واقعاً عالی است و من از خرید آن راضی هستم."\ntext2 = "کیفیت این محصول ضعیف است و اصلاً راضی نیستم."\ntext3 = "محصول خوبی است ولی قیمت آن کمی بالا است."\n\nprint("تحلیل متن 1:", simple_sentiment_analysis(text1))\nprint("تحلیل متن 2:", simple_sentiment_analysis(text2))\nprint("تحلیل متن 3:", simple_sentiment_analysis(text3))'
+                    }],
+                    quiz: {
+                        questions: [{
+                            question: 'کدام فرآیند شامل تقسیم متن به کلمات یا نشانه‌ها می‌شود؟',
+                            options: ['توکن‌سازی', 'ریشه‌سازی', 'برچسب‌گذاری', 'تجزیه'],
+                            correctAnswer: 0
+                        }, {
+                            question: 'کلمات توقف چه کلماتی هستند؟',
+                            options: ['کلماتی که احساسات مثبت دارند', 'کلماتی که احساسات منفی دارند', 'کلمات رایجی که اطلاعات کمی دارند', 'کلمات فنی و تخصصی'],
+                            correctAnswer: 2
+                        }, {
+                            question: 'کدام کتابخانه برای پردازش زبان طبیعی در پایتون استفاده می‌شود؟',
+                            options: ['NLTK', 'spaCy', 'TextBlob', 'همه موارد'],
+                            correctAnswer: 3
+                        }]
+                    }
+                }, {
+                    id: 'expert-5',
+                    title: 'پروژه نهایی: ساخت یک برنامه کامل',
+                    level: 'expert',
+                    order: 20,
+                    points: 500,
+                    requiredPoints: 3000,
+                    description: 'پیاده‌سازی یک پروژه کامل با استفاده از مهارت‌های کسب شده',
+                    tags: ['حرفه‌ای', 'پروژه', 'پروژه نهایی', 'پروژه کامل'],
+                    introduction: 'در این پروژه نهایی، شما یک برنامه کامل با استفاده از مهارت‌های کسب شده در طول دوره پیاده‌سازی خواهید کرد.',
+                    concepts: [{
+                        title: 'طراحی سیستم',
+                        description: 'تعیین نیازمندی‌ها، طراحی معماری و برنامه‌ریزی پیاده‌سازی.'
+                    }, {
+                        title: 'پیاده‌سازی',
+                        description: 'پیاده‌سازی اجزای مختلف سیستم با استفاده از مفاهیم یادگرفته شده.'
+                    }, {
+                        title: 'تست و اشکال‌زدایی',
+                        description: 'تست برنامه، پیدا کردن و رفع باگ‌ها و بهبود عملکرد.'
+                    }],
+                    examples: [{
+                        title: 'سیستم مدیریت کتابخانه',
+                        code: 'class Book:\n    def __init__(self, title, author, isbn, available=True):\n        self.title = title\n        self.author = author\n        self.isbn = isbn\n        self.available = available\n    \n    def __str__(self):\n        status = "موجود" if self.available else "قرض داده شده"\n        return f"کتاب: {self.title} - نویسنده: {self.author} - وضعیت: {status}"\n\nclass Library:\n    def __init__(self):\n        self.books = []\n    \n    def add_book(self, book):\n        self.books.append(book)\n        print(f"کتاب \'{book.title}\' با موفقیت اضافه شد.")\n    \n    def remove_book(self, isbn):\n        for book in self.books:\n            if book.isbn == isbn:\n                self.books.remove(book)\n                print(f"کتاب \'{book.title}\' با موفقیت حذف شد.")\n                return\n        print("کتابی با این ISBN پیدا نشد.")\n    \n    def find_book(self, title):\n        found_books = [book for book in self.books if title.lower() in book.title.lower()]\n        if found_books:\n            print(f"کتاب‌های یافت شده برای \'{title}\':")\n            for book in found_books:\n                print(book)\n        else:\n            print("هیچ کتابی یافت نشد.")\n    \n    def borrow_book(self, isbn):\n        for book in self.books:\n            if book.isbn == isbn:\n                if book.available:\n                    book.available = False\n                    print(f"کتاب \'{book.title}\' با موفقیت قرض داده شد.")\n                else:\n                    print("این کتاب در حال حاضر موجود نیست.")\n                return\n        print("کتابی با این ISBN پیدا نشد.")\n    \n    def return_book(self, isbn):\n        for book in self.books:\n            if book.isbn == isbn:\n                if not book.available:\n                    book.available = True\n                    print(f"کتاب \'{book.title}\' با موفقیت بازگردانده شد.")\n                else:\n                    print("این کتاب در حال حاضر موجود است.")\n                return\n        print("کتابی با این ISBN پیدا نشد.")\n    \n    def list_books(self):\n        if self.books:\n            print("لیست کتاب‌ها:")\n            for book in self.books:\n                print(book)\n        else:\n            print("هیچ کتابی در کتابخانه وجود ندارد.")\n\n# تست سیستم کتابخانه\nlibrary = Library()\n\n# اضافه کردن کتاب‌ها\nbook1 = Book("پایتون برای همه", "علی رضایی", "978-1234567890")\nbook2 = Book("هوش مصنوعی مقدماتی", "فاطمه محمدی", "978-0987654321")\nbook3 = Book("تحلیل داده با پانداس", "رضا احمدی", "978-1122334455")\n\nlibrary.add_book(book1)\nlibrary.add_book(book2)\nlibrary.add_book(book3)\n\nprint("\\n" + "="*50)\nlibrary.list_books()\n\nprint("\\n" + "="*50)\nlibrary.find_book("پایتون")\n\nprint("\\n" + "="*50)\nlibrary.borrow_book("978-1234567890")\nlibrary.borrow_book("978-1234567890")  # تلاش برای قرض دادن مجدد\n\nprint("\\n" + "="*50)\nlibrary.list_books()\n\nprint("\\n" + "="*50)\nlibrary.return_book("978-1234567890")\n\nprint("\\n" + "="*50)\nlibrary.list_books()',
+                        explanation: 'این پروژه یک سیستم مدیریت کتابخانه ساده را پیاده‌سازی می‌کند که شامل کلاس‌های Book و Library است و عملیات‌های مختلفی مانند اضافه کردن، حذف کردن، جستجو، قرض دادن و بازگرداندن کتاب را انجام می‌دهد.'
+                    }],
+                    exercises: [{
+                        title: 'پروژه نهایی خود را انجام دهید',
+                        type: 'code',
+                        description: 'یک پروژه کامل بر اساس علاقه خود انتخاب و پیاده‌سازی کنید. می‌توانید سیستم مدیریت کتابخانه را گسترش دهید یا پروژه جدیدی ایجاد کنید.',
+                        starterCode: '# اینجا پروژه نهایی خود را پیاده‌سازی کنید\n# می‌توانید از کدهای نمونه بالا شروع کنید و آن را گسترش دهید\n# یا پروژه کاملاً جدیدی ایجاد کنید\n\n# ایده‌های پروژه:\n# - سیستم مدیریت فروشگاه\n# - برنامه مدیریت وظایف\n# - سیستم رزرواسیون هتل\n# - بازی ساده\n# - ابزار تحلیل داده\n\n# شروع کد پروژه خود:'
+                    }],
+                    quiz: {
+                        questions: [{
+                            question: 'اولین مرحله در پیاده‌سازی یک پروژه کامل چیست؟',
+                            options: ['شروع کدنویسی', 'طراحی سیستم و تعیین نیازمندی‌ها', 'تست برنامه', 'مستندسازی'],
+                            correctAnswer: 1
+                        }, {
+                            question: 'کدام مورد جزء فواید پیاده‌سازی پروژه‌های عملی است؟',
+                            options: ['تقویت مهارت‌های حل مسئله', 'یادگیری مدیریت پروژه', 'ایجاد نمونه کار برای رزومه', 'همه موارد'],
+                            correctAnswer: 3
+                        }, {
+                            question: 'در پایان پروژه، کدام مرحله مهم است؟',
+                            options: ['تست و اشکال‌زدایی', 'بهبود عملکرد', 'مستندسازی', 'همه موارد'],
+                            correctAnswer: 3
+                        }]
+                    }
+                }
+            ];
+
+            // Initialize the app if not already initialized
+            if (typeof window.initializeApp === 'function' && !window.appInitialized) {
+                window.appInitialized = true;
+                window.initializeApp();
+            }
+        });
+    </script>
+</head>
+
+<body>
+    <div id="app-container">
+
+
+        <!-- Login Screen -->
+        <div id="login-screen" class="screen auth-screen">
+            <div class="auth-container">
+                <div class="auth-header">
+                    <h1>یادگیری پایتون</h1>
+                    <p>اولین قدم برای تبدیل شدن به یک برنامه‌نویس حرفه‌ای</p>
+                </div>
+
+                <div class="auth-form">
+                    <div class="form-group">
+                        <label for="username">نام کاربری</label>
+                        <input type="text" id="username" placeholder="نام کاربری خود را وارد کنید">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">رمز عبور</label>
+                        <input type="password" id="password" placeholder="رمز عبور خود را وارد کنید">
+                    </div>
+
+                    <button id="login-btn" class="btn btn-primary">ورود</button>
+                    <button id="signup-btn" class="btn btn-secondary">ثبت نام</button>
+
+                    <div id="auth-error" class="auth-error"></div>
+                </div>
+
+                <div class="auth-footer">
+                    <p>با ادامه، شما با <a href="#">شرایط استفاده</a> و <a href="#">سیاست حفظ حریم خصوصی</a> موافقت می‌کنید.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Dashboard -->
+        <div id="dashboard-screen" class="screen dashboard-screen">
+            <header class="app-header">
+                <div class="header-left">
+                    <h1>یادگیری پایتون</h1>
+                </div>
+                <div class="header-right">
+                    <button id="dark-mode-toggle" class="icon-btn">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                        </svg>
+                    </button>
+                    <div class="user-info">
+                        <span id="user-display-name">کاربر</span>
+                        <div class="user-points">
+                            <span id="user-points">0</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="search-bar">
+                <div class="search-container">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input type="text" id="search-input" placeholder="جستجوی درس یا مبحث...">
+                    <button id="favorites-btn" class="icon-btn">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="dashboard-content">
+                <div class="motivational-banner">
+                    <div class="motivational-content">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"></path>
+                        </svg>
+                        <p id="motivational-message">امروز یک قدم به هدف خود نزدیک‌تر شوید!</p>
+                    </div>
+                </div>
+
+                <div class="progress-section">
+                    <h2>پیشرفت شما</h2>
+                    <div class="progress-container">
+                        <div class="progress-info">
+                            <span>سطح فعلی: <span id="current-level">مبتدی</span></span>
+                            <span>پیشرفت: <span id="progress-percent">0%</span></span>
+                        </div>
+                        <div class="progress-bar">
+                            <div id="progress-fill" class="progress-fill" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="badges-section">
+                    <h2>دستاوردها</h2>
+                    <div id="badges-container" class="badges-container">
+                        <!-- Badges will be dynamically added here -->
+                    </div>
+                </div>
+
+                <div class="courses-section">
+                    <h2>دوره‌های آموزشی</h2>
+                    <div id="courses-container" class="courses-container">
+                        <!-- Courses will be dynamically added here -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="bottom-nav">
+                <button class="nav-btn active" data-screen="dashboard">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                        <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                    </svg>
+                    <span>داشبورد</span>
+                </button>
+                <button class="nav-btn" data-screen="lessons">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                        <line x1="8" y1="21" x2="16" y2="21"></line>
+                        <line x1="12" y1="17" x2="12" y2="21"></line>
+                    </svg>
+                    <span>درس‌ها</span>
+                </button>
+                <button class="nav-btn" data-screen="profile">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                    <span>پروفایل</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Lessons Screen -->
+        <div id="lessons-screen" class="screen lessons-screen">
+            <div class="screen-header">
+                <button id="back-to-dashboard" class="back-btn">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="19" y1="12" x2="5" y2="12"></line>
+                        <polyline points="12 19 5 12 12 5"></polyline>
+                    </svg>
+                    بازگشت
+                </button>
+                <h2>درس‌ها</h2>
+                <div class="level-selector">
+                    <select id="level-filter">
+                        <option value="all">همه سطوح</option>
+                        <option value="beginner">مبتدی</option>
+                        <option value="intermediate">متوسط</option>
+                        <option value="advanced">پیشرفته</option>
+                        <option value="expert">حرفه‌ای</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="lessons-container" class="lessons-container">
+                <!-- Lessons will be dynamically added here -->
+            </div>
+        </div>
+
+        <!-- Lesson Detail Screen -->
+        <div id="lesson-detail-screen" class="screen lesson-detail-screen">
+            <div class="screen-header">
+                <button id="back-to-lessons" class="back-btn">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="19" y1="12" x2="5" y2="12"></line>
+                        <polyline points="12 19 5 12 12 5"></polyline>
+                    </svg>
+                    بازگشت
+                </button>
+                <h2 id="lesson-title">عنوان درس</h2>
+                <div class="lesson-actions">
+                    <button id="favorite-lesson-btn" class="icon-btn">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div id="lesson-content" class="lesson-content">
+                <!-- Lesson content will be dynamically added here -->
+            </div>
+
+            <div class="lesson-actions-bottom">
+                <button id="prev-lesson-btn" class="btn btn-outline">درس قبلی</button>
+                <button id="next-lesson-btn" class="btn btn-primary">درس بعدی</button>
+            </div>
+        </div>
+
+        <!-- Profile Screen -->
+        <div id="profile-screen" class="screen profile-screen">
+            <div class="screen-header">
+                <button id="back-to-dashboard-profile" class="back-btn">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="19" y1="12" x2="5" y2="12"></line>
+                        <polyline points="12 19 5 12 12 5"></polyline>
+                    </svg>
+                    بازگشت
+                </button>
+                <h2>پروفایل من</h2>
+                <button id="logout-btn" class="btn btn-outline">خروج</button>
+            </div>
+
+            <div class="profile-content">
+                <div class="profile-header">
+                    <div class="avatar">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                    </div>
+                    <h3 id="profile-username">نام کاربری</h3>
+                    <p id="profile-level">سطح: مبتدی</p>
+                    <div class="profile-stats">
+                        <div class="stat">
+                            <span id="profile-total-points">0</span>
+                            <span>امتیاز کل</span>
+                        </div>
+                        <div class="stat">
+                            <span id="profile-completed-lessons">0</span>
+                            <span>درس کامل شده</span>
+                        </div>
+                        <div class="stat">
+                            <span id="profile-streak">0</span>
+                            <span>روز متوالی</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="profile-section">
+                    <h3>دستاوردها</h3>
+                    <div id="profile-badges" class="badges-container">
+                        <!-- Badges will be dynamically added here -->
+                    </div>
+                </div>
+
+                <div class="profile-section">
+                    <h3>تنظیمات</h3>
+                    <div class="settings-list">
+                        <div class="setting-item">
+                            <span>حالت تاریک</span>
+                            <label class="switch">
+                                <input type="checkbox" id="dark-mode-setting">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <div class="setting-item">
+                            <span>اعلان‌ها</span>
+                            <label class="switch">
+                                <input type="checkbox" id="notifications-setting" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <div class="setting-item">
+                            <span>یادآوری روزانه</span>
+                            <label class="switch">
+                                <input type="checkbox" id="daily-reminder-setting" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="screen quiz-screen">
+            <div class="screen-header">
+                <button id="back-to-lesson" class="back-btn">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="19" y1="12" x2="5" y2="12"></line>
+                        <polyline points="12 19 5 12 12 5"></polyline>
+                    </svg>
+                    بازگشت
+                </button>
+                <h2>آزمون</h2>
+                <div class="quiz-progress">
+                    <span id="quiz-current">1</span> از <span id="quiz-total">5</span>
+                </div>
+            </div>
+
+            <div id="quiz-content" class="quiz-content">
+                <!-- Quiz content will be dynamically added here -->
+            </div>
+
+            <div class="quiz-actions">
+                <button id="submit-quiz-btn" class="btn btn-primary">ارسال پاسخ</button>
+            </div>
+        </div>
+
+        <!-- Code Editor Screen -->
+        <div id="code-editor-screen" class="screen code-editor-screen">
+            <div class="screen-header">
+                <button id="back-to-lesson-editor" class="back-btn">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="19" y1="12" x2="5" y2="12"></line>
+                        <polyline points="12 19 5 12 12 5"></polyline>
+                    </svg>
+                    بازگشت
+                </button>
+                <h2>تمرین کدنویسی</h2>
+                <button id="run-code-btn" class="btn btn-primary">اجرای کد</button>
+            </div>
+
+            <div class="code-editor-container">
+                <div class="editor-header">
+                    <span>کد خود را بنویسید</span>
+                    <button id="reset-code-btn" class="btn btn-outline">بازنشانی</button>
+                </div>
+                <textarea id="code-editor" class="code-editor" placeholder="کد پایتون خود را اینجا بنویسید..."></textarea>
+                <div class="editor-header">
+                    <span>خروجی</span>
+                </div>
+                <div id="code-output" class="code-output"></div>
+            </div>
+        </div>
+
+        <!-- Notification Toast -->
+        <div id="notification-toast" class="notification-toast">
+            <div class="notification-content">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 17H2a3 3 0 0 0 3-3V9a7 7 0 0 1 14 0v5a3 3 0 0 0 3 3zm-8.27 4a2 2 0 0 1-3.46 0"></path>
+                </svg>
+                <span id="notification-message">اعلان</span>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>
